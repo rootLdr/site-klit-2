@@ -33,19 +33,31 @@
   /* ---------- Navbar ---------- */
   .nav {
     position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    background: rgba(12,18,29,0.55);
-    -webkit-backdrop-filter: saturate(160%) blur(14px);
-    backdrop-filter: saturate(160%) blur(14px);
-    border-bottom: 1px solid var(--border-inverse);
+    background: rgba(12,18,29,0.30);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: background var(--dur-slow, 420ms) var(--ease-out, ease),
+                backdrop-filter var(--dur-slow, 420ms) var(--ease-out, ease),
+                border-color var(--dur-slow, 420ms) var(--ease-out, ease),
+                box-shadow var(--dur-slow, 420ms) var(--ease-out, ease);
+  }
+  /* once scrolled past the hero, the header becomes a solid bar so it sits cleanly
+     over the flow imagery instead of an awkward translucent overlay */
+  .nav--solid {
+    background: var(--navy-black);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-bottom-color: var(--border-inverse);
+    box-shadow: 0 6px 24px rgba(8,12,20,0.30);
   }
   .nav__inner {
     max-width: 1200px; margin: 0 auto;
-    padding: 14px 24px;
+    padding: 10px 24px;
     display: flex; align-items: center; justify-content: space-between;
     gap: 24px;
   }
   .nav__brand { display: flex; align-items: center; gap: 10px; }
-  .nav__brand img { height: 26px; display: block; }
+  .nav__brand img { height: 34px; display: block; transition: height var(--dur-slow, 420ms) var(--ease-out, ease); }
   .nav__links {
     display: flex; gap: 30px;
     position: absolute; left: 50%; transform: translateX(-50%);
@@ -56,6 +68,58 @@
   }
   .nav__links a:hover { color: var(--blue-pale); }
   @media (max-width: 880px) { .nav__links { display: none; } }
+
+  /* ---------- Hamburger + mobile menu (<=880px) ---------- */
+  .nav__burger {
+    display: none;
+    width: 44px; height: 44px; padding: 0; margin: 0;
+    background: transparent; border: 0; cursor: pointer;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 5px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav__burger span {
+    display: block; width: 22px; height: 2px; border-radius: 2px;
+    background: var(--text-inverse, #fff);
+    transition: transform 240ms var(--ease-out, ease), opacity 200ms var(--ease-out, ease);
+  }
+  .nav__burger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav__burger.is-open span:nth-child(2) { opacity: 0; }
+  .nav__burger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav__mobile {
+    position: fixed; left: 0; right: 0; top: 0; z-index: 99;
+    background: var(--navy-black);
+    border-bottom: 1px solid var(--border-inverse);
+    box-shadow: 0 14px 34px rgba(8,12,20,0.42);
+    padding: 70px 22px 22px;
+    display: flex; flex-direction: column; gap: 2px;
+    transform: translateY(-104%); opacity: 0; pointer-events: none;
+    transition: transform 360ms var(--ease-out, ease), opacity 280ms var(--ease-out, ease);
+  }
+  .nav__mobile.is-open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .nav__mobile a {
+    display: flex; align-items: center; min-height: 50px;
+    padding: 8px 6px; font-size: 17px; font-weight: 500;
+    color: var(--text-inverse); text-decoration: none;
+    border-bottom: 1px solid rgba(163,197,241,0.10);
+  }
+  .nav__mobile a:last-child { border-bottom: 0; }
+  .nav__mobile-cta {
+    margin-top: 14px; justify-content: center;
+    background: transparent; color: var(--blue-pale) !important;
+    border: 1px solid var(--border-inverse);
+    border-radius: var(--radius-sm, 8px); font-weight: 600 !important;
+    gap: 8px; font-size: 15px;
+  }
+  .nav__mobile-cta svg { flex: 0 0 auto; }
+  @media (max-width: 880px) {
+    .nav__burger { display: flex; }
+    #nav-cta { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav__mobile { transition: none; }
+  }
 
   /* nav CTA enters gently after the site presents itself */
   #nav-cta {
@@ -68,40 +132,60 @@
     #nav-cta { opacity: 1; transform: none; transition: none; }
   }
 
+  /* discreet “Área do cliente” link in the header */
+  .nav__client {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 500; line-height: 1;
+    color: var(--text-inverse-muted); text-decoration: none;
+    padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--border-inverse);
+    transition: color var(--dur-base, 240ms) var(--ease-out, ease),
+                border-color var(--dur-base, 240ms) var(--ease-out, ease),
+                background var(--dur-base, 240ms) var(--ease-out, ease);
+  }
+  .nav__client:hover { color: var(--blue-pale); border-color: rgba(163,197,241,0.40); background: rgba(163,197,241,0.06); }
+  .nav__client svg { opacity: 0.85; }
+
   /* ---------- Intro overlay (brand reveal) ---------- */
   .intro {
-    position: fixed; inset: 0; z-index: 1000;
+    position: fixed; inset: 0; z-index: 1000; overflow: hidden;
     background: radial-gradient(120% 120% at 50% 50%, #16223A 0%, #0C121D 64%);
     display: flex; align-items: center; justify-content: center;
     transition: opacity 820ms var(--ease-out);
   }
   .intro.is-out { opacity: 0; pointer-events: none; transition: opacity 760ms var(--ease-out) 260ms; }
   .intro__word {
-    display: inline-flex; align-items: baseline;
+    display: inline-flex; align-items: flex-end;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(120px, 22vw, 300px);
     line-height: 1;
-    letter-spacing: -0.03em;
   }
   /* each letter carries its own gradient fill, so transforms/filters
      never break a shared background-clip (the earlier K bug) */
   .intro__letter {
     display: inline-block;
-    max-width: 1.3em; min-width: 0; overflow: hidden;
+    height: 0.72em; max-width: 1.3em; min-width: 0; overflow: hidden;
     background: linear-gradient(120deg, #A3C5F1, #FFFFFF 42%, #7EB3FF 78%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; color: transparent;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: left center; mask-position: left center;
+    -webkit-mask-size: auto 100%; mask-size: auto 100%;
     opacity: 0;
     transform: translateY(0.16em);
     transition: opacity 700ms var(--ease-out), transform 760ms var(--ease-out),
-                max-width 520ms var(--ease-out);
+                max-width 520ms var(--ease-out), margin 520ms var(--ease-out);
   }
+  .intro__k  { -webkit-mask-image: url('assets/wm-K.png'); mask-image: url('assets/wm-K.png'); width: 0.568em; }
+  .intro__add.intro-l { -webkit-mask-image: url('assets/wm-L.png'); mask-image: url('assets/wm-L.png'); width: 0.467em; }
+  .intro__add.intro-i { -webkit-mask-image: url('assets/wm-I.png'); mask-image: url('assets/wm-I.png'); width: 0.138em; }
+  .intro__add.intro-t { -webkit-mask-image: url('assets/wm-T.png'); mask-image: url('assets/wm-T.png'); width: 0.558em; }
+  .intro__letter + .intro__letter { margin-left: 0.05em; }
   /* whole word appears */
   .intro__word.show .intro__letter { opacity: 1; transform: none; }
-  /* then KLIT swallows its own L, I, T — they collapse into the K */
+  /* then KLIT swallows its own L, I, T \u2014 they collapse into the K */
   .intro__add.eaten {
     max-width: 0 !important;
+    margin-left: 0 !important;
     opacity: 0 !important;
     transform: translateX(-0.45em) !important;
   }
@@ -155,8 +239,7 @@
   }
 
   /* ---------- Section 2 — FLOW SECTIONS ---------- */
-  .cats-wrap { position: relative; }  /* overflow visible so ScrollTrigger can pin */
-  .flow-section {
+  .cats-wrap { position: relative; }  /* overflow visible so ScrollTrigger can pin */  .flow-section {
     position: relative; min-height: 100vh; width: 100%;
     display: flex; align-items: center; justify-content: center;
     overflow: hidden;   /* clip the scattered letters so they don't bleed into the hero / adjacent sections */
@@ -184,6 +267,33 @@
   }
   .letter { display: inline-block; will-change: transform, opacity; }
 
+  /* ---- Word-reveal helpers (scoped to flow sections) ---- */
+  /* terminal (Segurança): blinking caret */
+  .caret {
+    display: inline-block; width: 0.07em; height: 0.92em; vertical-align: -0.06em;
+    margin-left: 0.06em; background: var(--blue-pale);
+    box-shadow: 0 0 10px rgba(163,197,241,0.7);
+    animation: caretBlink 0.9s steps(1) infinite;
+  }
+  @keyframes caretBlink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+  /* telemetry (Gerenciamento): baseline + travelling pulse */
+  .wave-line {
+    position: absolute; left: 6%; right: 6%; top: 50%; height: 1px; z-index: 9;
+    background: rgba(163,197,241,0.28); opacity: 0; pointer-events: none;
+  }
+  .pulse {
+    position: absolute; top: 50%; left: 6%; width: 12px; height: 12px;
+    margin: -6px 0 0 -6px; border-radius: 50%; z-index: 10;
+    background: var(--blue-pale); box-shadow: 0 0 18px 4px rgba(163,197,241,0.85);
+    opacity: 0; pointer-events: none;
+  }
+  .packets { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+  .packet {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-pale);
+    box-shadow: 0 0 10px rgba(163,197,241,0.85);
+  }
+
   /* ---- Feature section (Segurança): two-phase — word converges, then projects left with copy ---- */
   .flow-overlay--light {
     background:
@@ -207,7 +317,9 @@
     mix-blend-mode: normal;
   }
   /* light section (e.g. Segurança): deep navy word the foreground figure occludes */
-  .flow-section--light-feat .flow-word { color: var(--navy-black); }
+  /* light backdrop BEHIND the word reveal so the dark word reads before the photo fades in */
+  .flow-section--light-feat { background-color: #DEE5ED; }
+  .flow-section--light-feat .flow-word { color: var(--navy-mid); }
   /* foreground cutout of the subject — sits ABOVE the word so the word tucks behind him (profundidade) */
   .flow-fg {
     position: absolute; inset: 0; z-index: 11; pointer-events: none;
@@ -216,8 +328,9 @@
   }
   .flow-fg--seguranca { background-image: url('assets/seguranca-fg.png'); }
   .flow-fg--gerenciamento { background-image: url('assets/gerenciamento-fg.png'); }
-  /* dark section (e.g. Proteção de dados): pale-blue word over the darkened left scrim */
-  .flow-section--dark-feat .flow-word  { color: var(--blue-pale); }
+  /* dark section (e.g. Proteção de dados): pale-blue word that blends luminously
+     into the scene (screen) so it reads as part of the image, like the light sections */
+  .flow-section--dark-feat .flow-word  { color: var(--blue-pale); mix-blend-mode: screen; }
   .flow-section--dark-feat .flow-copy__text { color: var(--text-inverse); }
   .flow-copy {
     opacity: 0; margin-top: 22px; max-width: 40ch;
@@ -245,43 +358,6 @@
   .flow-btn svg { transition: transform var(--dur-base, 240ms) var(--ease-out, ease); }
   .flow-btn:hover svg { transform: translateX(3px); }
 
-  /* ---- Service catalog rail: infinite marquee that enters at the end of each feature ---- */
-  .flow-rail {
-    position: absolute; left: 0; right: 0; bottom: 7%;
-    z-index: 13; overflow: hidden; pointer-events: none;
-    opacity: 0; transform: translateY(16px);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
-  }
-  .flow-rail__track {
-    display: flex; width: max-content; gap: 14px;
-    animation: railScroll 34s linear infinite;
-    will-change: transform;
-  }
-  @keyframes railScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .flow-chip {
-    display: inline-flex; align-items: center; gap: 11px;
-    padding: 12px 22px; border-radius: 999px; white-space: nowrap;
-    font-family: var(--font-body); font-weight: 500; font-size: 14px; letter-spacing: 0.01em;
-  }
-  .flow-chip__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.5; }
-  .flow-section--light-feat .flow-chip {
-    color: var(--navy-black);
-    background: rgba(255,255,255,0.72);
-    border: 1px solid var(--border, rgba(12,18,29,0.14));
-    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
-    box-shadow: var(--shadow-sm, 0 1px 3px rgba(12,18,29,0.10));
-  }
-  .flow-section--dark-feat .flow-chip {
-    color: var(--blue-pale);
-    background: rgba(163,197,241,0.07);
-    border: 1px solid rgba(163,197,241,0.24);
-    -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .flow-rail { opacity: 1; transform: none; }
-    .flow-rail__track { animation: none; }
-  }
   @media (prefers-reduced-motion: reduce) {
     .letter, .flow-art-container { transform: none !important; }
   }
@@ -295,6 +371,69 @@
   @media (prefers-reduced-motion: reduce) {
     [data-reveal] { opacity: 1; transform: none; transition: none; }
   }
+
+  /* ============================================================
+     RESPONSIVE — tablet (<=768px) & phone (<=480px).
+     Desktop above 768px is untouched. The flow sections drop the
+     desktop “dock-left” transform (set in JS only when !mobile) and
+     stack the word + copy + button as a readable block.
+     ============================================================ */
+  @media (max-width: 768px) {
+    .hero { padding: 104px 20px 56px; min-height: 92vh; }
+    .hero__sub { max-width: 92vw; }
+
+    /* flow content becomes a normal stacked block (JS skips the dock math on mobile) */
+    .flow-content {
+      position: relative; left: auto; top: auto;
+      transform: none;
+      width: 100%; max-width: 100%;
+      padding: 0 22px;
+      align-items: flex-start; text-align: left;
+    }
+    .flow-section--feature .flow-word {
+      white-space: normal; word-break: break-word;
+      font-size: clamp(2.3rem, 12vw, 4rem); line-height: 1.04;
+      text-align: left; width: 100%;
+    }
+    .flow-copy { opacity: 1; max-width: 100%; margin-top: 18px; }
+    .flow-copy__text { font-size: 15px; }
+    /* portrait-friendly scrims so the stacked text stays legible over the photo */
+    .flow-overlay--light {
+      background: linear-gradient(180deg, rgba(248,250,252,0.62) 0%, rgba(248,250,252,0.16) 46%, rgba(12,18,29,0.20) 100%);
+    }
+    .flow-overlay--dark {
+      background: linear-gradient(180deg, rgba(12,18,29,0.78) 0%, rgba(12,18,29,0.30) 46%, rgba(12,18,29,0.66) 100%);
+    }
+    /* foreground cutouts: keep the subject framed in portrait */
+    .flow-fg { background-position: center top; }
+  }
+
+  @media (max-width: 480px) {
+    /* tame the brand-intro portal so the scaled K can't leave residue / overflow */
+    .intro__word { font-size: clamp(110px, 30vw, 200px); }
+    .intro.is-out .intro__word { transform: scale(8); }
+    .hero h1 { font-size: clamp(34px, 9vw, 52px); }
+    .flow-section--feature .flow-word { font-size: clamp(2rem, 13vw, 3.2rem); }
+  }
+
+  /* ---------- Footer ---------- */
+  .foot { position: relative; z-index: 50; background: var(--navy-black); color: var(--text-inverse-muted); border-top: 1px solid var(--border-inverse); }
+  .foot__inner { max-width: 1200px; margin: 0 auto; padding: clamp(34px,5vh,52px) 24px clamp(24px,3vh,32px); display: grid; grid-template-columns: 1.25fr 2.75fr; gap: 40px; }
+  @media (max-width: 860px) { .foot__inner { grid-template-columns: 1fr; gap: 38px; } }
+  .foot__brand img { height: 24px; display: block; margin-bottom: 14px; }
+  .foot__brand p { font-size: 13px; line-height: 1.6; max-width: 34ch; margin: 0; color: var(--text-subtle); }
+  .foot__cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  @media (max-width: 860px) { .foot__cols { grid-template-columns: repeat(2, 1fr); gap: 30px; } }
+  .foot__col h4 { font-family: var(--font-body); font-weight: 600; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); margin: 0 0 12px; }
+  .foot__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .foot__col li, .foot__col address { font-size: 13px; line-height: 1.5; font-style: normal; color: var(--text-inverse-muted); }
+  .foot__col a { color: var(--text-inverse-muted); text-decoration: none; transition: color var(--dur-base, 240ms) var(--ease-out, ease); }
+  .foot__col a:hover { color: var(--blue-pale); }
+  .foot__bar { border-top: 1px solid var(--border-inverse); }
+  .foot__bar-inner { max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-subtle); }
+  .foot__bar-links { display: flex; gap: 22px; }
+  .foot__bar-links a { color: var(--text-inverse-muted); text-decoration: none; transition: color var(--dur-base, 240ms) var(--ease-out, ease); }
+  .foot__bar-links a:hover { color: var(--blue-pale); }
 
   /* ---------- Hero ---------- */
   .hero {
@@ -395,12 +534,55 @@
   @media (prefers-reduced-motion: reduce) {
     .hero h1 { animation: none; }
   }
+
+  /* ---------- WhatsApp floating button (always visible) ---------- */
+  .wa { position: fixed; right: 18px; bottom: 18px; z-index: 300; display: flex; align-items: center; }
+  .wa__label {
+    background: #fff; color: #0C121D; font-size: 12px; font-weight: 600;
+    padding: 6px 11px; border-radius: 999px; margin-right: 9px; white-space: nowrap;
+    box-shadow: 0 5px 16px rgba(12,18,29,0.22);
+    opacity: 0; transform: translateX(6px); pointer-events: none;
+    transition: opacity var(--dur-base, 240ms) var(--ease-out, ease), transform var(--dur-base, 240ms) var(--ease-out, ease);
+  }
+  .wa:hover .wa__label { opacity: 1; transform: translateX(0); }
+  .wa__btn {
+    position: relative;
+    width: 30px; height: 30px; border-radius: 50%; background: #25D366;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    box-shadow: 0 5px 16px rgba(37,211,102,0.42); cursor: pointer;
+    transition: transform var(--dur-base, 240ms) var(--ease-out, ease), box-shadow var(--dur-base, 240ms) var(--ease-out, ease);
+  }
+  .wa__btn:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(37,211,102,0.5); }
+  .wa__btn:active { transform: translateY(0); }
+  .wa__pulse { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; border-radius: 50%; background: #25D366; opacity: 0.5; animation: waPulse 2.4s var(--ease-out, ease) infinite; z-index: -1; }
+  @keyframes waPulse { 0% { transform: scale(1); opacity: 0.45; } 70%,100% { transform: scale(1.7); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .wa__pulse { animation: none; display: none; } }
 </style>
 </head>
 <body>
 
+<template id="__bundler_thumbnail" data-bg-color="#0C121D">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0C121D"></rect>
+    <g stroke="#A3C5F1" stroke-width="6" fill="none" opacity="0.9">
+      <line x1="600" y1="400" x2="450" y2="280"></line>
+      <line x1="600" y1="400" x2="760" y2="300"></line>
+      <line x1="600" y1="400" x2="500" y2="560"></line>
+      <line x1="600" y1="400" x2="780" y2="520"></line>
+    </g>
+    <g fill="#A3C5F1">
+      <circle cx="600" cy="400" r="34"></circle>
+      <circle cx="450" cy="280" r="20"></circle>
+      <circle cx="760" cy="300" r="20"></circle>
+      <circle cx="500" cy="560" r="20"></circle>
+      <circle cx="780" cy="520" r="20"></circle>
+    </g>
+    <text x="600" y="690" font-family="Manrope, sans-serif" font-size="84" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">KLIT</text>
+  </svg>
+</template>
+
 <div class="intro" id="intro" aria-hidden="true">
-  <span class="intro__word" id="intro-word"><span class="intro__letter intro__k">K</span><span class="intro__letter intro__add">L</span><span class="intro__letter intro__add">I</span><span class="intro__letter intro__add">T</span></span>
+  <span class="intro__word" id="intro-word"><span class="intro__letter intro__k"></span><span class="intro__letter intro__add intro-l"></span><span class="intro__letter intro__add intro-i"></span><span class="intro__letter intro__add intro-t"></span></span>
 </div>
 
 <nav class="nav">
@@ -409,12 +591,25 @@
       <img src="assets/klit-logo-white.png" alt="KLIT">
     </a>
     <div class="nav__links">
-      <a href="#servicos">Serviços</a>
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#planos">Planos</a>
-      <a href="#sobre">Sobre</a>
+      <a href="#quem-somos">Quem somos</a>
+      <a href="#solucoes">Soluções</a>
+      <a href="#blog">Blog KLIT</a>
+      <a href="#contato">Contato</a>
     </div>
     <div id="nav-cta"></div>
+    <button class="nav__burger" id="nav-burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav__mobile" id="mobile-menu" hidden>
+    <a href="#quem-somos">Quem somos</a>
+    <a href="#solucoes">Soluções</a>
+    <a href="#blog">Blog KLIT</a>
+    <a href="#contato">Contato</a>
+    <a class="nav__mobile-cta" href="#area-cliente">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      Área do cliente
+    </a>
   </div>
 </nav>
 
@@ -439,7 +634,7 @@
 </header>
 
 <div class="cats-wrap">
-  <section data-flow-section data-flow-feature class="flow-section flow-section--feature flow-section--light-feat" data-screen-label="Flow 1 — Segurança">
+  <section id="solucao-seguranca" data-flow-section data-flow-feature data-reveal="terminal" class="flow-section flow-section--feature flow-section--light-feat" data-screen-label="Flow 1 — Segurança">
     <div class="flow-art-container" style="background-image: url('assets/seguranca.png');">
       <div class="flow-overlay flow-overlay--light"></div>
     </div>
@@ -447,14 +642,14 @@
       <h2 class="flow-word" data-word="SEGURANÇA">SEGURANÇA</h2>
       <div class="flow-copy" data-flow-copy>
         <p class="flow-copy__text">Proteção de dados, controle de acessos e backup criptografado — sua operação blindada contra perdas e paradas, com monitoramento contínuo e resposta rápida.</p>
-        <a class="flow-btn" href="#">Saiba mais
+        <a class="flow-btn" href="ameacas-ciberneticas.html">Saiba mais
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       </div>
     </div>
     <div class="flow-fg flow-fg--seguranca" aria-hidden="true"></div>
   </section>
-  <section data-flow-section data-flow-feature class="flow-section flow-section--feature flow-section--dark-feat" data-screen-label="Flow 2 — Proteção de dados">
+  <section id="solucao-protecao" data-flow-section data-flow-feature data-reveal="scramble" class="flow-section flow-section--feature flow-section--dark-feat" data-screen-label="Flow 2 — Proteção de dados">
     <div class="flow-art-container" style="background-image: url('assets/protecao-dados.png');">
       <div class="flow-overlay flow-overlay--dark"></div>
     </div>
@@ -462,42 +657,98 @@
       <h2 class="flow-word" data-word="PROTEÇÃO DE DADOS">PROTEÇÃO DE DADOS</h2>
       <div class="flow-copy" data-flow-copy>
         <p class="flow-copy__text">Backup criptografado, redundância e recuperação testada — seus dados protegidos contra perda, ransomware e falhas, com cópias diárias e restauração rápida.</p>
-        <a class="flow-btn" href="#">Saiba mais
+        <a class="flow-btn" href="protecao-de-dados.html">Saiba mais
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       </div>
     </div>
   </section>
-  <section data-flow-section data-flow-feature class="flow-section flow-section--feature flow-section--light-feat" data-screen-label="Flow 3 — Gerenciamento">
+  <section id="solucao-gerenciamento" data-flow-section data-flow-feature data-reveal="telemetry" class="flow-section flow-section--feature flow-section--light-feat" data-screen-label="Flow 3 — Gerenciamento">
     <div class="flow-art-container" style="background-image: url('assets/gerenciamento.png');">
       <div class="flow-overlay flow-overlay--light"></div>
     </div>
+    <span class="wave-line" aria-hidden="true"></span>
+    <span class="pulse" aria-hidden="true"></span>
     <div class="flow-content" data-flow-content>
       <h2 class="flow-word" data-word="GERENCIAMENTO">GERENCIAMENTO</h2>
       <div class="flow-copy" data-flow-copy>
         <p class="flow-copy__text">Inventário, atualizações e chamados num só painel — sua TI gerenciada de ponta a ponta, com indicadores claros e decisões baseadas em dados, não em achismo.</p>
-        <a class="flow-btn" href="#">Saiba mais
+        <a class="flow-btn" href="saiba-mais.html">Saiba mais
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       </div>
     </div>
     <div class="flow-fg flow-fg--gerenciamento" aria-hidden="true"></div>
   </section>
-  <section data-flow-section data-flow-feature class="flow-section flow-section--feature flow-section--dark-feat" data-screen-label="Flow 4 — Infraestrutura">
+  <section id="solucao-infraestrutura" data-flow-section data-flow-feature data-reveal="datacenter" class="flow-section flow-section--feature flow-section--dark-feat" data-screen-label="Flow 4 — Infraestrutura">
     <div class="flow-art-container" style="background-image: url('assets/infraestrutura.png');">
       <div class="flow-overlay flow-overlay--dark"></div>
     </div>
+    <span class="packets" aria-hidden="true"></span>
     <div class="flow-content" data-flow-content>
       <h2 class="flow-word" data-word="INFRAESTRUTURA">INFRAESTRUTURA</h2>
       <div class="flow-copy" data-flow-copy>
         <p class="flow-copy__text">Servidores, redes e nuvem dimensionados e monitorados — uma base estável e escalável, com alta disponibilidade que acompanha o crescimento do seu negócio.</p>
-        <a class="flow-btn" href="#">Saiba mais
+        <a class="flow-btn" href="saiba-mais.html">Saiba mais
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
       </div>
     </div>
   </section>
 </div>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__brand">
+      <img src="assets/klit-logo-white.png" alt="KLIT">
+      <p>Serviços gerenciados de TI. Acompanhamento contínuo, dados protegidos e qualidade comprovável.</p>
+    </div>
+    <div class="foot__cols">
+      <div class="foot__col">
+        <h4>Padrões</h4>
+        <ul>
+          <li>ISO/IEC 27001</li>
+          <li>ISO 9001</li>
+          <li>SOC 2 Type II</li>
+          <li>Conformidade LGPD</li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h4>Contato</h4>
+        <ul>
+          <li><a href="mailto:contato@klit.com.br">contato@klit.com.br</a></li>
+          <li><a href="tel:+551140028922">+55 (11) 4002-8922</a></li>
+          <li>Seg–Sex · 8h–18h</li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h4>Endereço</h4>
+        <address>
+          Av. Paulista, 1842 — Conj. 74<br>
+          Bela Vista, São Paulo — SP<br>
+          CEP 01310-200
+        </address>
+      </div>
+      <div class="foot__col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Política de privacidade</a></li>
+          <li><a href="#">Avisos legais</a></li>
+          <li><a href="#">Termos de serviço</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot__bar">
+    <div class="foot__bar-inner">
+      <span>© 2025 KLIT Serviços Gerenciados de TI Ltda. · CNPJ 12.345.678/0001-90 · Todos os direitos reservados.</span>
+      <div class="foot__bar-links">
+        <a href="#">Política de privacidade</a>
+        <a href="#">Avisos legais</a>
+      </div>
+    </div>
+  </div>
+</footer>
 
 <script type="text/babel" data-presets="react">
   const { Button, Eyebrow } = window.KLITDesignSystem_68a42b;
@@ -512,9 +763,14 @@
 
   function NavCta() {
     return (
-      <Button variant="inverse" size="sm" iconRight={ArrowRight}>
-        Falar com especialista
-      </Button>
+      <a className="nav__client" href="#area-cliente">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        Área do cliente
+      </a>
     );
   }
 
@@ -552,10 +808,17 @@
       if (canvas && window.KLITNetwork) window.KLITNetwork.init(canvas);
     }
 
-    if (reduced) {
+    // arriving via a “Voltar” link from a solution subpage (#solucao-...) — skip the
+    // brand intro entirely and let the flow script jump straight to that section
+    var _hid = (location.hash || '').slice(1);
+    var arriveAtSection = _hid && document.getElementById(_hid) &&
+                          document.getElementById(_hid).hasAttribute('data-flow-section');
+
+    if (reduced || arriveAtSection) {
       copy.classList.add('is-in');
       navcta.classList.add('is-in');
       cue.classList.add('is-in');
+      intro.style.display = 'none';
       startNetwork();
       return;
     }
@@ -585,6 +848,46 @@
     setTimeout(function () { hero.style.transition = ''; hero.style.transformOrigin = ''; }, 3700);
     setTimeout(function () { navcta.classList.add('is-in'); }, 3700);  // header CTA appears
     setTimeout(function () { cue.classList.add('is-in'); }, 5600);     // scroll hint appears last
+  })();
+
+  // ---- Header: transparent over the hero, solid bar once scrolled into the flow ----
+  (function () {
+    var nav = document.querySelector('.nav');
+    var hero = document.querySelector('.hero');
+    var ticking = false;
+    function apply() {
+      ticking = false;
+      var h = (hero && hero.offsetHeight) || window.innerHeight;
+      if (window.scrollY > h * 0.55) nav.classList.add('nav--solid');
+      else nav.classList.remove('nav--solid');
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(apply); }
+    }, { passive: true });
+    apply();
+  })();
+
+  // ---- Mobile menu (hamburger) ----
+  (function () {
+    var burger = document.getElementById('nav-burger');
+    var menu = document.getElementById('mobile-menu');
+    if (!burger || !menu) return;
+    function setOpen(open) {
+      burger.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+      if (open) {
+        menu.hidden = false;
+        requestAnimationFrame(function () { menu.classList.add('is-open'); });
+      } else {
+        menu.classList.remove('is-open');
+        setTimeout(function () { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 400);
+      }
+    }
+    burger.addEventListener('click', function () { setOpen(!menu.classList.contains('is-open')); });
+    menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setOpen(false); }); });
+    window.addEventListener('resize', function () { if (window.innerWidth > 880) setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
   })();
 
   // ---- Scroll-driven hero transform (subtle), rAF + reduced-motion ----
@@ -639,128 +942,217 @@
 </script>
 
 <script>
-  // ---- FLOW SECTIONS: GSAP pin + letters converging from chaos ----
+  // ---- FLOW SECTIONS: GSAP pin (page-turn) + letters converging from chaos ----
   (function () {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     gsap.registerPlugin(ScrollTrigger);
+    var mobile = window.matchMedia('(max-width: 768px)').matches;
 
-    // deterministic per-letter scatter (offset by index — reproducible, not random)
-    var letterOffsets = [
-      { x: -45, y: -30, rot: -120 }, { x: 60, y: 40, rot: 90 },
-      { x: -30, y: 50, rot: 180 }, { x: 50, y: -45, rot: -60 },
-      { x: -55, y: 20, rot: 150 }, { x: 35, y: -55, rot: -100 },
-      { x: -20, y: -40, rot: 45 }, { x: 45, y: 35, rot: -150 },
-      { x: -50, y: -20, rot: 75 }, { x: 25, y: 50, rot: -45 }
-    ];
+    var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@<>/{}';
+    var BLUE = '#A3C5F1', NAVY = '#334663';
 
-    // split each word into individually-transformable letters
-    document.querySelectorAll('[data-word]').forEach(function (el) {
-      var letters = Array.from(el.dataset.word);
-      el.innerHTML = letters.map(function (ch, i) {
-        if (ch === ' ') return '<span class="letter" style="opacity:1">&nbsp;</span>';
-        var p = letterOffsets[i % letterOffsets.length];
-        if (reduced) return '<span class="letter">' + ch + '</span>';
-        return '<span class="letter" style="transform: translate(' + p.x + 'vw, ' + p.y + 'vh) rotate(' + p.rot + 'deg); opacity: 0.15;">' + ch + '</span>';
+    // split a word into individually-animatable letters (spaces flagged)
+    function split(el) {
+      var chars = Array.from(el.dataset.word);
+      el.innerHTML = chars.map(function (ch) {
+        if (ch === ' ') return '<span class="letter" data-space="1">&nbsp;</span>';
+        return '<span class="letter">' + ch + '</span>';
       }).join('');
-    });
+      return el.querySelectorAll('.letter');
+    }
+    function reals(letters) {
+      return Array.prototype.filter.call(letters, function (l) { return !l.dataset.space; });
+    }
+
+    // ---- word-reveal players (chosen per section) ----
+    var players = {
+      // Segurança → secure terminal typewriter
+      terminal: function (section, wordEl, letters) {
+        var old = wordEl.querySelector('.caret'); if (old) old.remove();
+        gsap.killTweensOf(letters);
+        var real = reals(letters);
+        gsap.set(letters, { opacity: 0, x: 0, y: 0 });
+        Array.prototype.forEach.call(letters, function (l) { if (l.dataset.space) gsap.set(l, { opacity: 1 }); });
+        gsap.to(real, { opacity: 1, duration: 0.01, stagger: 0.08, ease: 'none' });
+        var caret = document.createElement('span'); caret.className = 'caret'; wordEl.appendChild(caret);
+        var total = real.length * 0.08 + 0.25;
+        gsap.delayedCall(total, function () {
+          gsap.to(caret, { opacity: 0, duration: 0.3, onComplete: function () { caret.remove(); } });
+        });
+      },
+      // Proteção de dados → decryption scramble
+      scramble: function (section, wordEl, letters) {
+        var real = reals(letters);
+        gsap.set(letters, { opacity: 1, x: 0, y: 0 });
+        real.forEach(function (l, i) {
+          if (l._iv) { clearInterval(l._iv); l._iv = null; }
+          var target = l.dataset.final || (l.dataset.final = l.textContent);
+          l.style.width = l.offsetWidth + 'px';      // lock box so glyphs can't reflow
+          l.style.textAlign = 'center';
+          l.style.color = 'rgba(163,197,241,0.5)';
+          var lockAt = 240 + i * 60, start = performance.now();
+          l._iv = setInterval(function () {
+            var t = performance.now() - start;
+            if (t >= lockAt) {
+              l.textContent = target; l.style.color = ''; l.style.width = '';
+              clearInterval(l._iv); l._iv = null;
+            } else { l.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0]; }
+          }, 45);
+        });
+      },
+      // Gerenciamento → telemetry pulse sweeping a baseline
+      telemetry: function (section, wordEl, letters) {
+        var wave = section.querySelector('.wave-line'), pulse = section.querySelector('.pulse');
+        gsap.killTweensOf([letters, wave, pulse]);
+        var real = reals(letters);
+        gsap.set(letters, { opacity: 0.08, x: 0, y: 0 });
+        gsap.set(wave, { opacity: 0 });
+        gsap.set(pulse, { opacity: 0, left: '6%' });
+        var tl = gsap.timeline();
+        tl.to(wave, { opacity: 1, duration: 0.25 }, 0);
+        tl.to(pulse, { opacity: 1, duration: 0.2 }, 0.1);
+        tl.to(pulse, { left: '94%', duration: 1.1, ease: 'power1.inOut' }, 0.1);
+        tl.to(real, { opacity: 1, duration: 0.3, stagger: 0.06, ease: 'power2.out' }, 0.2);
+        tl.to([wave, pulse], { opacity: 0, duration: 0.35 }, '>-0.1');
+      },
+      // Infraestrutura → data center boot + rising data packets
+      datacenter: function (section, wordEl, letters) {
+        var real = reals(letters);
+        gsap.killTweensOf(letters);
+        gsap.fromTo(real,
+          { opacity: 0.12, scaleY: 0.06, transformOrigin: 'center bottom' },
+          { opacity: 1, scaleY: 1, duration: 0.5, ease: 'power3.out', stagger: 0.06, overwrite: true });
+        spawnPackets(section);
+      }
+    };
+
+    function spawnPackets(section) {
+      var layer = section.querySelector('.packets');
+      if (!layer) return;
+      layer.innerHTML = '';
+      for (var i = 0; i < 22; i++) {
+        var d = document.createElement('span');
+        d.className = 'packet'; layer.appendChild(d);
+        gsap.set(d, { left: (3 + Math.random() * 94) + '%', bottom: '-6%', opacity: 0 });
+        gsap.to(d, { bottom: '108%', duration: 1.3 + Math.random() * 0.9, delay: Math.random(), ease: 'none' });
+        gsap.to(d, { opacity: 1, duration: 0.3, delay: Math.random(),
+          onComplete: function () { var el = this.targets()[0]; gsap.to(el, { opacity: 0, duration: 0.5 }); } });
+      }
+    }
+
+    // dock target: content block's left edge near 6vw
+    function dockX(content) {
+      return (window.innerWidth * 0.06 + content.offsetWidth / 2) - window.innerWidth / 2;
+    }
+    // centred-during-reveal shift (word is left-anchored inside content)
+    function fitScale(wordEl) { return Math.min(1, window.innerWidth * 0.86 / wordEl.offsetWidth); }
+    function centerX(content, wordEl) {
+      return content.offsetWidth / 2 - (wordEl.offsetWidth * fitScale(wordEl)) / 2;
+    }
+
+    // rough duration of each word-reveal, so the image waits until the word has resolved
+    var REVEAL_DUR = { terminal: 1.0, scramble: 1.0, telemetry: 1.2, datacenter: 0.9 };
+
+    // dock scale: keep the word contained to the left ~46vw so it never runs into the photo
+    function dockScale(wordEl) {
+      return Math.min(0.62, (window.innerWidth * 0.46) / wordEl.offsetWidth);
+    }
 
     var sections = gsap.utils.toArray('[data-flow-section]');
 
-    // feature phase-2 target: anchor a given content block's left edge near 6vw
-    var featureLeftShift = function (content) {
-      var w = content ? content.offsetWidth : 0;
-      var margin = window.innerWidth * 0.06;
-      return (margin + w / 2) - window.innerWidth / 2;
-    };
-
-    // builds the infinite service-catalog rail for a feature section
-    function buildRail(section) {
-      if (section.querySelector('[data-flow-rail]')) return section.querySelector('[data-flow-rail]');
-      var rail = document.createElement('div');
-      rail.className = 'flow-rail'; rail.setAttribute('data-flow-rail', ''); rail.setAttribute('aria-hidden', 'true');
-      var track = document.createElement('div'); track.className = 'flow-rail__track';
-      var sols = ['Solução 1', 'Solução 2', 'Solução 3', 'Solução 4'];
-      for (var rep = 0; rep < 2; rep++) {
-        sols.forEach(function (s) {
-          var c = document.createElement('span'); c.className = 'flow-chip';
-          c.innerHTML = '<span class="flow-chip__dot"></span>' + s;
-          track.appendChild(c);
-        });
-      }
-      rail.appendChild(track); section.appendChild(rail);
-      return rail;
+    // jump straight to a section when arriving via #solucao-... (the “Voltar” links)
+    function goToHashSection() {
+      var hid = (location.hash || '').slice(1);
+      if (!hid) return;
+      var el = document.getElementById(hid);
+      if (!el || !el.hasAttribute('data-flow-section')) return;
+      ScrollTrigger.refresh();
+      window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset);
+      if (el.__playSequence) el.__playSequence();
     }
 
+    // Reduced motion: every section in its final, resolved state.
     if (reduced) {
-      // static end-state: letters settled; feature sections show their informative left layout
-      sections.forEach(function (s) {
-        gsap.set(s.querySelectorAll('.letter'), { x: 0, y: 0, rotation: 0, opacity: 1 });
-        var fc = s.querySelector('[data-flow-content]');
-        if (fc) {
-          gsap.set(fc, { left: '50%', top: '50%', xPercent: -50, yPercent: -50, x: featureLeftShift(fc) });
-          gsap.set(fc.querySelector('.flow-word'), { scale: 0.62, transformOrigin: 'left center' });
-          gsap.set(fc.querySelector('.flow-copy'), { opacity: 1, y: 0 });
+      sections.forEach(function (section) {
+        var content = section.querySelector('[data-flow-content]');
+        var wordEl = section.querySelector('.flow-word');
+        split(wordEl);
+        gsap.set(section.querySelectorAll('.letter'), { opacity: 1, x: 0, y: 0, scaleY: 1 });
+        if (!mobile) {
+          gsap.set(wordEl, { scale: function () { return dockScale(wordEl); }, transformOrigin: 'left center' });
+          gsap.set(content, { left: '50%', top: '50%', xPercent: -50, yPercent: -50, x: dockX(content) });
         }
-        if (s.hasAttribute('data-flow-feature')) gsap.set(buildRail(s), { opacity: 1, y: 0 });
+        gsap.set(section.querySelector('.flow-copy'), { opacity: 1, y: 0 });
+        gsap.set(section.querySelector('.flow-art-container'), { opacity: 1 });
+        var fg = section.querySelector('.flow-fg'); if (fg) gsap.set(fg, { opacity: 1 });
       });
+      window.addEventListener('load', function () { ScrollTrigger.refresh(); setTimeout(goToHashSection, 100); });
       return;
     }
 
-    sections.forEach(function (section, i) {
-      gsap.set(section, { zIndex: i + 1 });
-      var inner = section.querySelector('.flow-art-container');
-      var letters = section.querySelectorAll('.letter');
-      var isFeature = section.hasAttribute('data-flow-feature');
+    sections.forEach(function (section) {
+      var content = section.querySelector('[data-flow-content]');
+      var wordEl  = section.querySelector('.flow-word');
+      var copy    = section.querySelector('.flow-copy');
+      var art     = section.querySelector('.flow-art-container');
+      var fg      = section.querySelector('.flow-fg');
+      var kind    = section.dataset.reveal;
+      var isLight = section.classList.contains('flow-section--light-feat');
+      var startColor = isLight ? NAVY : BLUE;   // dark word on light bg / pale word on dark bg
+      var letters = split(wordEl);
 
-      if (isFeature) {
-        // PHASE 1 — letters converge to a centred word as the section enters
-        var content = section.querySelector('[data-flow-content]');
-        var word = section.querySelector('.flow-word');
-        var copy = section.querySelector('.flow-copy');
-        var rail = buildRail(section);
-        gsap.set(content, { left: '50%', top: '50%', xPercent: -50, yPercent: -50, x: 0 });
-        gsap.set(copy, { opacity: 0, y: 16 });
-        gsap.set(rail, { opacity: 0, y: 16 });
+      function playReveal() { if (players[kind]) players[kind](section, wordEl, letters); }
 
-        gsap.timeline({
-          scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: true }
-        }).to(letters, { x: 0, y: 0, rotation: 0, opacity: 1, stagger: 0.02, ease: 'none' });
+      // word lives at its final spot (docked left) the whole time; no pin, so there
+      // is no pinned-section handoff and therefore no scroll “jump”.
+      // On mobile we skip the dock transform entirely — CSS stacks the block instead.
+      if (mobile) {
+        gsap.set(wordEl, { color: startColor });
+      } else {
+        gsap.set(wordEl, { transformOrigin: 'left center', color: startColor,
+          scale: function () { return dockScale(wordEl); } });
+        gsap.set(content, { left: '50%', top: '50%', xPercent: -50, yPercent: -50,
+          x: function () { return dockX(content); } });
+      }
+      gsap.set(letters, { opacity: 0 });   // hidden until the reveal runs
+      gsap.set(art, { opacity: 0 });        // image hidden during the word reveal
+      if (fg) gsap.set(fg, { opacity: 0 });
+      gsap.set(copy, { opacity: 0, y: 12 });
 
-        // PHASE 2 — pin, hold centred a beat, project the word left + reveal copy, then hold left
-        var shift = function () { return featureLeftShift(content); };
-        var tl2 = gsap.timeline({
-          scrollTrigger: { trigger: section, start: 'top top', end: '+=260%', scrub: true, pin: true, pinSpacing: true }
-        });
-        // t 0–1: hold in the centre (a couple of scrolls of dwell)
-        tl2.to(content, { x: shift, ease: 'power2.inOut', duration: 1 }, 1);
-        tl2.to(word, { scale: 0.62, transformOrigin: 'left center', ease: 'power2.inOut', duration: 1 }, 1);
-        tl2.to(copy, { opacity: 1, y: 0, ease: 'none', duration: 0.6 }, 1.5);
-        // the service-catalog rail slides in just after the copy
-        tl2.to(rail, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.6 }, 1.85);
-        // t 2–3: hold to the left before the next page begins to turn
-        tl2.to({}, { duration: 1 }, 2);
-        return;
+      // when the section scrolls into view: word reveals at the left, THEN the image
+      // fades in, THEN the copy + “Saiba mais” button.
+      function playSequence() {
+        gsap.killTweensOf([art, copy].concat(fg ? [fg] : []));
+        gsap.set(art, { opacity: 0 });
+        if (fg) gsap.set(fg, { opacity: 0 });
+        gsap.set(copy, { opacity: 0, y: 12 });
+        gsap.set(wordEl, { color: startColor });
+        playReveal();
+        var m = gsap.timeline({ delay: REVEAL_DUR[kind] || 1.2 });
+        m.to(art, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 0);
+        if (fg) m.to(fg, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.05);
+        m.to(copy, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' }, 0.35);
       }
 
-      if (i > 0) {
-        // new section enters rotated, like a page turning, settling to flat
-        gsap.set(inner, { rotation: 30, transformOrigin: 'bottom left' });
-        var tl = gsap.timeline({
-          scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 25%', scrub: true }
-        });
-        tl.to(inner, { rotation: 0, ease: 'none' }, 0);
-        tl.to(letters, { x: 0, y: 0, rotation: 0, opacity: 1, stagger: 0.02, ease: 'none' }, 0);
-      }
-
-      // pin each section so the next slides over it (feature pins itself above)
-      if (i < sections.length - 1) {
-        ScrollTrigger.create({ trigger: section, start: 'bottom bottom', end: 'bottom top', pin: true, pinSpacing: false });
-      }
+      ScrollTrigger.create({
+        trigger: section, start: 'top 65%',
+        onEnter: playSequence, onEnterBack: playSequence
+      });
+      section.__playSequence = playSequence;
     });
 
-    window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+    window.addEventListener('load', function () { ScrollTrigger.refresh(); setTimeout(goToHashSection, 100); });
   })();
 </script>
+
+<!-- WhatsApp floating button (simulated) -->
+<a class="wa" href="https://wa.me/" target="_blank" rel="noopener" aria-label="Fale com a KLIT no WhatsApp">
+  <span class="wa__label">Fale com a gente no WhatsApp</span>
+  <span class="wa__btn">
+    <span class="wa__pulse" aria-hidden="true"></span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path></svg>
+  </span>
+</a>
 
 </body>
 </html>
