@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLIT — Do caos ao controle</title>
+
+<!-- Google Fonts: Manrope (display) + Inter (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+
+<style>
+  /* ============================================================
+     TOKENS DE MARCA KLIT (identidade premium, calma, técnica)
+     ============================================================ */
+  :root {
+    --navy-black: #0c121d;
+    --navy-dark: #1e2b40;
+    --navy-mid: #334663;
+    --steel: #4b6387;
+    --blue-pale: #a3c5f1;
+    --blue-2: #7eb3ff;
+    --blue-3: #83a2cd;
+    --blue-ink: #2e6bb8;
+    --white: #ffffff;
+    --g50: #f8fafc;
+    --g300: #cbd5e1;
+    --g600: #475569;
+    --text-inverse-muted: #b7c4d6;
+    --border-inverse: rgba(163, 197, 241, 0.22);
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --font-display: 'Manrope', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --container-max: 1200px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--white);
+    background: var(--navy-black);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* ============================================================
+     NAVBAR fixa (casca padrão)
+     ============================================================ */
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 100;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    background: rgba(12, 18, 29, 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--border-inverse);
+  }
+
+  .nav__inner {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand__mark {
+    display: block;
+  }
+
+  .brand__word {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.04em;
+    color: var(--white);
+  }
+
+  .nav__links {
+    display: flex;
+    gap: 28px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .nav__links a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-inverse-muted);
+    transition: color 140ms var(--ease-out);
+  }
+
+  .nav__links a:hover {
+    color: var(--white);
+  }
+
+  .nav__cta {
+    margin-left: auto;
+  }
+
+  /* ============================================================
+     BOTÕES PÍLULA
+     ============================================================ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    padding: 13px 22px;
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out),
+      background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out),
+      border-color 240ms var(--ease-out);
+  }
+
+  .btn--sm {
+    padding: 9px 16px;
+    font-size: 13.5px;
+  }
+
+  .btn--inverse {
+    background: var(--blue-pale);
+    color: var(--navy-black);
+    box-shadow: 0 6px 20px -8px rgba(163, 197, 241, 0.5);
+  }
+
+  .btn--inverse:hover {
+    transform: translateY(-1px);
+    background: #b6d2f7;
+    box-shadow: 0 10px 28px -8px rgba(163, 197, 241, 0.6);
+  }
+
+  .btn--inverse:active {
+    transform: translateY(1px);
+  }
+
+  .btn--ghost {
+    background: transparent;
+    color: var(--white);
+    border-color: var(--border-inverse);
+  }
+
+  .btn--ghost:hover {
+    transform: translateY(-1px);
+    border-color: rgba(163, 197, 241, 0.5);
+    background: rgba(163, 197, 241, 0.06);
+  }
+
+  .btn--ghost:active {
+    transform: translateY(1px);
+  }
+
+  .btn svg {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .btn--inverse:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 110px 24px 64px;
+    overflow: hidden;
+    background: radial-gradient(120% 120% at 78% 0%, #1e2b40 0%, #0c121d 62%);
+  }
+
+  /* Textura sutil de grade pontilhada, mascarada e baixa opacidade */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      rgba(163, 197, 241, 0.5) 1px,
+      transparent 1.4px
+    );
+    background-size: 26px 26px;
+    opacity: 0.05;
+    -webkit-mask-image: radial-gradient(
+      100% 80% at 50% 30%,
+      #000 0%,
+      transparent 75%
+    );
+    mask-image: radial-gradient(100% 80% at 50% 30%, #000 0%, transparent 75%);
+    pointer-events: none;
+  }
+
+  /* Brilho de monitoramento (glow ambiente bem sutil) */
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: 78%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(
+      circle,
+      rgba(126, 179, 255, 0.12) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  /* Conteúdo interno (afetado pelo scroll-driven) */
+  .hero__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: var(--container-max);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    will-change: transform, opacity;
+  }
+
+  /* Palco da animação Canvas */
+  .stage {
+    width: 90%;
+    max-width: 1100px;
+    height: 46vh;
+    min-height: 300px;
+    position: relative;
+    margin-bottom: 38px;
+    border-radius: 16px;
+  }
+
+  .stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .eyebrow {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--blue-pale);
+    margin: 0 0 18px;
+  }
+
+  h1.title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6.2vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+    /* Gradiente animado em cores CLARAS, recortado no texto */
+    background: linear-gradient(100deg, #a3c5f1, #ffffff, #7eb3ff, #a3c5f1);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: titleShift 9s ease-in-out infinite;
+  }
+
+  @keyframes titleShift {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .subtitle {
+    max-width: 540px;
+    margin: 0 auto 32px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text-inverse-muted);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+
+  /* Selos com bolinhas verdes */
+  .seals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 22px;
+    font-size: 13.5px;
+    color: var(--text-inverse-muted);
+  }
+
+  .seals span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  }
+
+  /* ============================================================
+     SEÇÃO CLARA (pra dar rolagem)
+     ============================================================ */
+  .section-light {
+    background: var(--g50);
+    color: #0f172a;
+    padding: 96px 24px;
+  }
+
+  .section-light__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section-light .eyebrow {
+    color: var(--blue-ink);
+  }
+
+  .section-light h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 4vw, 2.8rem);
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+  }
+
+  .section-light p {
+    max-width: 600px;
+    margin: 0 auto 48px;
+    color: var(--g600);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    text-align: left;
+    background: var(--white);
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-md);
+    padding: 26px;
+    transition: transform 240ms var(--ease-out),
+      box-shadow 240ms var(--ease-out);
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35);
+  }
+
+  .card h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 17px;
+    margin: 14px 0 8px;
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--g600);
+    line-height: 1.55;
+  }
+
+  .card__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: rgba(46, 107, 184, 0.1);
+    color: var(--blue-ink);
+  }
+
+  @media (max-width: 760px) {
+    .nav__links {
+      display: none;
+    }
+  }
+
+  /* ============================================================
+     PREFERS-REDUCED-MOTION: sem loop caótico, sem scroll-driven
+     ============================================================ */
+  @media (prefers-reduced-motion: reduce) {
+    h1.title {
+      animation: none;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- ============================================================
+       NAVBAR
+       ============================================================ -->
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#" aria-label="KLIT — início">
+        <!-- Símbolo SVG: nós conectados (um nó grande + 2 menores) -->
+        <svg
+          class="brand__mark"
+          width="26"
+          height="26"
+          viewBox="0 0 26 26"
+          fill="none"
+          aria-hidden="true"
+        >
+          <line x1="9" y1="9" x2="19" y2="6" stroke="#A3C5F1" stroke-width="1.5" stroke-opacity="0.6" />
+          <line x1="9" y1="9" x2="18" y2="19" stroke="#A3C5F1" stroke-width="1.5" stroke-opacity="0.6" />
+          <circle cx="9" cy="9" r="4.4" fill="#A3C5F1" />
+          <circle cx="19" cy="6" r="2.4" fill="#7EB3FF" />
+          <circle cx="18" cy="19" r="2.4" fill="#7EB3FF" />
+        </svg>
+        <span class="brand__word">KLIT</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Principal">
+        <a href="#">Serviços</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Planos</a>
+        <a href="#">Sobre</a>
+      </nav>
+
+      <a class="btn btn--inverse btn--sm nav__cta" href="#">Falar com especialista</a>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero__inner" id="heroInner">
+      <!-- Palco da animação central (Canvas) -->
+      <div class="stage">
+        <canvas id="scene" role="img"
+          aria-label="Animação: fragmentos de TI caóticos se organizam em um painel limpo de monitoramento KLIT."></canvas>
+      </div>
+
+      <p class="eyebrow">Serviços gerenciados de TI</p>
+
+      <h1 class="title">Do caos ao controle</h1>
+
+      <p class="subtitle">
+        A KLIT organiza, monitora e comprova — sua TI sob controle, todos os dias.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn--inverse" href="#">
+          Falar com especialista
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h9M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a class="btn btn--ghost" href="#">Ver planos</a>
+      </div>
+
+      <div class="seals">
+        <span><i class="dot"></i> 99,9% uptime</span>
+        <span><i class="dot"></i> Resposta &lt; 15min</span>
+        <span><i class="dot"></i> Backup diário</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SEÇÃO CLARA (pra dar rolagem)
+       ============================================================ -->
+  <section class="section-light">
+    <div class="section-light__inner">
+      <p class="eyebrow">Operação contínua</p>
+      <h2>TI gerenciada de ponta a ponta</h2>
+      <p>
+        Monitoramento ativo, resposta rápida e relatórios que comprovam o
+        resultado. Você foca no negócio; a KLIT cuida da infraestrutura.
+      </p>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card__icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M3 12h4l2 5 4-12 2 7h6" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3>Monitoramento 24/7</h3>
+          <p>Sensores e alertas acompanham sua infraestrutura sem pausas, dia e noite.</p>
+        </article>
+
+        <article class="card">
+          <div class="card__icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3>Segurança e backup</h3>
+          <p>Cópias diárias e proteção em camadas para que nada seja perdido.</p>
+        </article>
+
+        <article class="card">
+          <div class="card__icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-7M20 16v-3"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3>Relatórios que comprovam</h3>
+          <p>Indicadores claros de uptime, chamados e desempenho, todo mês.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ================================================================
+       ANIMAÇÃO CENTRAL — "Do caos ao controle"
+       Loop em fases: CAOS -> TRANSIÇÃO -> HOLD (ordenado) -> volta
+       Canvas com devicePixelRatio para nitidez; rAF a 60fps.
+       ================================================================ */
+    (function () {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      // Paleta usada pela cena
+      const COL = {
+        chaosBlue: '163,197,241',   // azul-claro dim
+        chaosSteel: '75,99,135',    // cinza-azulado
+        amber: '245,158,11',        // flecos âmbar sutis
+        ok: '34,197,94',            // verde calmo (ordenado)
+        calmBlue: '163,197,241',    // azul-claro nítido (ordenado)
+        line: '163,197,241',
+      };
+
+      // --- Estado de dimensão (recalculado no resize) ---
+      let W = 0, H = 0, dpr = 1;
+
+      // Quantidade de fragmentos
+      const COUNT = 62;
+      // Colunas/linhas da grade-alvo (painel ordenado)
+      let cols = 2, rows = 0;
+      // Geometria da grade (preenchida em layout())
+      let grid = null;
+
+      // Cada fragmento: posição atual, posição-alvo (caos e ordem), tamanho
+      const frags = [];
+
+      function rand(a, b) { return a + Math.random() * (b - a); }
+
+      // Configura o canvas para o devicePixelRatio (nitidez em telas retina)
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width;
+        H = rect.height;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        layout();
+      }
+
+      // Calcula a GRADE ordenada (linhas de status alinhadas, tipo dashboard)
+      function layout() {
+        // Painel ocupa ~78% da largura, centralizado
+        const panelW = Math.min(W * 0.82, 760);
+        const panelH = Math.min(H * 0.82, 360);
+        const ox = (W - panelW) / 2;
+        const oy = (H - panelH) / 2;
+
+        // Distribui em colunas de "cartões" com linhas de log dentro
+        cols = panelW > 560 ? 2 : 1;
+        const perCol = Math.ceil(COUNT / cols);
+        const colGap = 26;
+        const colW = (panelW - colGap * (cols - 1)) / cols;
+        const rowH = panelH / perCol;
+
+        grid = { ox, oy, panelW, panelH, cols, perCol, colW, rowH, colGap };
+
+        // (Re)inicializa fragmentos na primeira vez
+        if (frags.length === 0) {
+          for (let i = 0; i < COUNT; i++) {
+            frags.push({
+              x: rand(0, W), y: rand(0, H),
+              cx: 0, cy: 0,   // alvo caos
+              ox: 0, oy: 0,   // alvo ordem
+              w: 0, oh: 6,    // largura/altura no estado ordenado
+              cw: 0,          // largura no caos
+              phase: rand(0, Math.PI * 2), // para tremor
+              speed: rand(0.6, 1.4),
+              isAmber: Math.random() < 0.16, // poucos flecos âmbar
+              isDot: Math.random() < 0.22,   // alguns pontos
+            });
+          }
+        }
+
+        // Atualiza alvos para cada fragmento
+        for (let i = 0; i < COUNT; i++) {
+          const f = frags[i];
+          const col = Math.floor(i / perCol);
+          const rowIdx = i % perCol;
+
+          // --- Alvo ORDENADO: linha de log alinhada na grade ---
+          const cellX = ox + col * (colW + colGap);
+          const cellY = oy + rowIdx * rowH + rowH / 2;
+          f.ox = cellX;
+          f.oy = cellY;
+          // largura variável (parece linhas de log de tamanhos diferentes)
+          f.w = colW * rand(0.45, 0.92);
+          f.oh = f.isDot ? 6 : rand(5, 7);
+
+          // --- Alvo CAOS: posição aleatória espalhada por toda a cena ---
+          f.cx = rand(W * 0.06, W * 0.94);
+          f.cy = rand(H * 0.08, H * 0.92);
+          f.cw = f.isDot ? 6 : rand(14, 46);
+        }
+      }
+
+      // Easing suave (ease-out cúbico) e smoothstep
+      function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+      function smooth(t) { return t * t * (3 - 2 * t); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function mixCol(c1, c2, t) {
+        const a = c1.split(',').map(Number);
+        const b = c2.split(',').map(Number);
+        return (
+          Math.round(lerp(a[0], b[0], t)) + ',' +
+          Math.round(lerp(a[1], b[1], t)) + ',' +
+          Math.round(lerp(a[2], b[2], t))
+        );
+      }
+
+      /* ---- Linha do tempo do loop (ms) ----
+         CAOS: 2500 | TRANSIÇÃO: 1500 | HOLD: 2000 | RETORNO: 1300  */
+      const T = { chaos: 2500, trans: 1500, hold: 2000, back: 1300 };
+      const TOTAL = T.chaos + T.trans + T.hold + T.back;
+
+      // order = 0 (caos total) .. 1 (ordem total). Calculado por fase.
+      function orderAt(ms) {
+        if (ms < T.chaos) return 0;
+        ms -= T.chaos;
+        if (ms < T.trans) return easeOut(ms / T.trans);      // caos -> ordem
+        ms -= T.trans;
+        if (ms < T.hold) return 1;                           // segura na ordem
+        ms -= T.hold;
+        return 1 - smooth(ms / T.back);                      // ordem -> caos (gentil)
+      }
+
+      let start = null;
+      // Posição "scan" da onda de monitoramento (0..1) durante a transição
+      function waveProgress(ms) {
+        if (ms < T.chaos) return -1;
+        const rel = ms - T.chaos;
+        if (rel < T.trans) return rel / T.trans;
+        return -1;
+      }
+
+      function draw(now) {
+        if (start === null) start = now;
+        let elapsed = (now - start) % TOTAL;
+
+        const order = reduceMotion ? 1 : orderAt(elapsed);
+        const wave = reduceMotion ? -1 : waveProgress(elapsed);
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Fundo do painel ordenado aparece conforme a ordem cresce
+        if (order > 0.02 && grid) {
+          const pa = (order - 0.02) * 0.9;
+          ctx.save();
+          ctx.globalAlpha = pa * 0.5;
+          // moldura suave do dashboard
+          roundRect(
+            ctx, grid.ox - 18, grid.oy - 22,
+            grid.panelW + 36, grid.panelH + 44, 14
+          );
+          ctx.fillStyle = 'rgba(30,43,64,0.55)';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(163,197,241,0.18)';
+          ctx.stroke();
+
+          // cabeçalho do painel: 3 pontos de "status"
+          ctx.globalAlpha = pa;
+          const hy = grid.oy - 12;
+          const cset = [COL.ok, COL.calmBlue, COL.amber];
+          for (let d = 0; d < 3; d++) {
+            ctx.beginPath();
+            ctx.arc(grid.ox + 8 + d * 16, hy, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + cset[d] + ',0.9)';
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Desenha cada fragmento
+        for (let i = 0; i < COUNT; i++) {
+          const f = frags[i];
+
+          // tremor/deriva no caos (some à medida que a ordem cresce)
+          const jitter = (1 - order);
+          const t2 = now * 0.004 * f.speed + f.phase;
+          const jx = Math.sin(t2) * 7 * jitter;
+          const jy = Math.cos(t2 * 1.3) * 5 * jitter;
+
+          // posição alvo interpolada caos<->ordem
+          const tx = lerp(f.cx, f.ox + f.w / 2, order) + jx * 0.0; // x sem jitter base
+          const ty = lerp(f.cy, f.oy, order);
+
+          // posição atual segue alvo suavemente (lerp por frame = inércia)
+          f.x = lerp(f.x, lerp(f.cx, f.ox, order) + jx, 0.18);
+          f.y = lerp(f.y, ty + jy, 0.18);
+
+          const w = lerp(f.cw, f.w, order);
+          const h = lerp(f.isDot ? 6 : 5, f.oh, order);
+
+          // Cor: caos = cinza-azulado/âmbar dim -> ordem = azul/verde calmo
+          let baseChaos = f.isAmber ? COL.amber : COL.chaosSteel;
+          let baseOrder = f.isAmber ? COL.calmBlue : (i % 4 === 0 ? COL.ok : COL.calmBlue);
+          const col = mixCol(baseChaos, baseOrder, order);
+
+          // opacidade: dim no caos, nítido na ordem
+          const alpha = lerp(0.42, 0.95, order);
+
+          // brilho da onda ao passar: realça fragmentos próximos do "scan"
+          let glow = 0;
+          if (wave >= 0) {
+            const scanX = lerp(0, W, wave);
+            const dist = Math.abs(f.x - scanX);
+            glow = Math.max(0, 1 - dist / (W * 0.12));
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, alpha + glow * 0.4);
+          ctx.fillStyle = 'rgba(' + col + ',1)';
+          if (glow > 0.05) {
+            ctx.shadowColor = 'rgba(126,179,255,' + (glow * 0.8) + ')';
+            ctx.shadowBlur = 16 * glow;
+          }
+
+          if (f.isDot && order < 0.6) {
+            // ponto no caos
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, lerp(3, 3, order), 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // retângulo fino tipo "linha de log"
+            roundRect(ctx, f.x, f.y - h / 2, Math.max(4, w), h, h / 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Linha-onda vertical de monitoramento atravessando na transição
+        if (wave >= 0) {
+          const scanX = lerp(W * -0.05, W * 1.05, wave);
+          const grad = ctx.createLinearGradient(scanX - 40, 0, scanX + 40, 0);
+          grad.addColorStop(0, 'rgba(126,179,255,0)');
+          grad.addColorStop(0.5, 'rgba(126,179,255,0.5)');
+          grad.addColorStop(1, 'rgba(126,179,255,0)');
+          ctx.save();
+          ctx.globalAlpha = 0.9 * (1 - Math.abs(wave - 0.5) * 0.6);
+          ctx.fillStyle = grad;
+          ctx.fillRect(scanX - 40, 0, 80, H);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      // util: retângulo arredondado
+      function roundRect(c, x, y, w, h, r) {
+        r = Math.min(r, h / 2, w / 2);
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      // Inicialização
+      window.addEventListener('resize', resize);
+      resize();
+      // No reduced-motion, posiciona já na ordem antes do primeiro frame
+      if (reduceMotion) {
+        for (const f of frags) { f.x = f.ox; f.y = f.oy; }
+      }
+      requestAnimationFrame(draw);
+    })();
+
+    /* ================================================================
+       SCROLL-DRIVEN sutil — conteúdo da hero recua nos últimos 30%
+       (rAF, gated por prefers-reduced-motion)
+       ================================================================ */
+    (function () {
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+      if (reduceMotion) return;
+
+      const inner = document.getElementById('heroInner');
+      const hero = document.querySelector('.hero');
+      let ticking = false;
+
+      function update() {
+        const vh = window.innerHeight;
+        const rect = hero.getBoundingClientRect();
+        // progресso de saída: 0 enquanto a hero está visível, vai a 1 ao sair
+        const scrolled = Math.min(Math.max(-rect.top / vh, 0), 1);
+        // só age nos últimos 30% (a partir de 0.7)
+        const t = Math.min(Math.max((scrolled - 0.0) / 1, 0), 1);
+        const k = Math.min(Math.max((scrolled - 0.4) / 0.6, 0), 1);
+
+        const scale = 1 - 0.05 * k;        // 1 -> 0.95
+        const ty = -3 * k;                 // 0 -> -3vh
+        const op = 1 - 0.5 * k;            // 1 -> 0.5
+
+        inner.style.transform =
+          'translateY(' + ty + 'vh) scale(' + scale.toFixed(4) + ')';
+        inner.style.opacity = op.toFixed(3);
+        ticking = false;
+      }
+
+      window.addEventListener(
+        'scroll',
+        function () {
+          if (!ticking) {
+            requestAnimationFrame(update);
+            ticking = true;
+          }
+        },
+        { passive: true }
+      );
+      update();
+    })();
+  </script>
+</body>
+</html>

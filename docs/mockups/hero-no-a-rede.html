@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLIT — Cresça sem perder o controle</title>
+
+<!-- Pré-conexão + Google Fonts (Manrope + Inter) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============================================================
+     TOKENS DE MARCA KLIT (premium, calmo, técnico)
+     ============================================================ */
+  :root {
+    --navy-black:#0C121D; --navy-dark:#1E2B40; --navy-mid:#334663; --steel:#4B6387;
+    --blue-pale:#A3C5F1; --blue-2:#7EB3FF; --blue-3:#83A2CD; --blue-ink:#2E6BB8;
+    --white:#FFFFFF; --g50:#F8FAFC; --g300:#CBD5E1; --g600:#475569;
+    --text-inverse-muted:#B7C4D6; --border-inverse:rgba(163,197,241,0.22);
+    --ok:#22C55E; --warn:#F59E0B; --err:#EF4444;
+    --font-display:'Manrope',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+    --radius-md:10px; --radius-pill:999px; --ease-out:cubic-bezier(0.16,1,0.3,1); --container-max:1200px;
+  }
+
+  /* ============================================================
+     RESET / BASE
+     ============================================================ */
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:var(--font-body);
+    color:var(--white);
+    background:var(--navy-black);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  a { color:inherit; text-decoration:none; }
+
+  /* ============================================================
+     NAVBAR fixa
+     ============================================================ */
+  .nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    height:68px;
+    display:flex; align-items:center;
+    background:rgba(12,18,29,0.55);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-inverse);
+  }
+  .nav__inner {
+    width:100%; max-width:var(--container-max);
+    margin:0 auto; padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand__mark { width:30px; height:30px; flex:none; display:block; }
+  .brand__name { font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:0.02em; color:var(--white); }
+
+  .nav__links { display:flex; align-items:center; gap:30px; }
+  .nav__links a {
+    font-family:var(--font-body); font-weight:500; font-size:14.5px;
+    color:var(--text-inverse-muted);
+    transition:color 140ms var(--ease-out);
+  }
+  .nav__links a:hover { color:var(--white); }
+
+  /* ============================================================
+     BOTÕES pílula
+     ============================================================ */
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-body); font-weight:600;
+    border-radius:var(--radius-pill);
+    cursor:pointer; border:1px solid transparent;
+    transition:transform 140ms var(--ease-out), background 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+    white-space:nowrap;
+  }
+  .btn:hover { transform:translateY(-1px); }
+  .btn:active { transform:translateY(1px); }
+
+  .btn--sm { padding:9px 16px; font-size:13.5px; }
+  .btn--lg { padding:14px 26px; font-size:15.5px; }
+
+  .btn--inverse {
+    background:var(--blue-pale); color:var(--navy-black);
+    box-shadow:0 6px 20px -8px rgba(163,197,241,0.6);
+  }
+  .btn--inverse:hover { background:#b6d2f6; box-shadow:0 10px 28px -8px rgba(163,197,241,0.7); }
+
+  .btn--ghost {
+    background:transparent; color:var(--white);
+    border-color:var(--border-inverse);
+  }
+  .btn--ghost:hover { border-color:rgba(163,197,241,0.5); background:rgba(163,197,241,0.06); }
+
+  .btn svg { display:block; }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero {
+    position:relative;
+    min-height:100vh;
+    padding:68px 24px 56px; /* compensa navbar */
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    background:radial-gradient(120% 120% at 50% 8%, #1E2B40 0%, #0C121D 64%);
+    overflow:hidden;
+  }
+  /* Textura sutil de grade pontilhada, mascarada para sumir nas bordas */
+  .hero::before {
+    content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:radial-gradient(rgba(163,197,241,0.5) 1px, transparent 1px);
+    background-size:26px 26px;
+    opacity:0.10;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+    mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+  }
+
+  /* Wrapper interno que sofre o efeito scroll-driven */
+  .hero__inner {
+    position:relative; z-index:1;
+    width:100%; max-width:1100px;
+    display:flex; flex-direction:column; align-items:center;
+    will-change:transform, opacity;
+  }
+
+  /* Cena (animação central) */
+  .scene {
+    position:relative;
+    width:92%; max-width:1100px; height:46vh; min-height:320px;
+    margin:0 auto 8px;
+  }
+  .scene canvas { width:100%; height:100%; display:block; }
+
+  /* ----- Bloco de texto ----- */
+  .eyebrow {
+    font-family:var(--font-body); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:0.16em;
+    color:var(--blue-pale);
+    margin-bottom:18px;
+  }
+
+  .h1 {
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(34px, 5.4vw, 60px);
+    line-height:1.05; letter-spacing:-0.02em;
+    max-width:14ch; margin:0 auto 18px;
+    /* Gradiente animado em cores claras + clip no texto */
+    background:linear-gradient(100deg,#A3C5F1,#FFFFFF,#7EB3FF,#A3C5F1);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:titleSheen 9s ease-in-out infinite;
+  }
+  @keyframes titleSheen {
+    0%   { background-position:0% 50%; }
+    50%  { background-position:100% 50%; }
+    100% { background-position:0% 50%; }
+  }
+
+  .subtitle {
+    font-family:var(--font-body); font-weight:400;
+    font-size:clamp(15px, 1.6vw, 18px); line-height:1.55;
+    color:var(--text-inverse-muted);
+    max-width:560px; margin:0 auto 30px;
+  }
+
+  .cta-row {
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    flex-wrap:wrap; margin-bottom:28px;
+  }
+
+  /* Selos */
+  .seals {
+    display:flex; align-items:center; justify-content:center; gap:10px 22px;
+    flex-wrap:wrap;
+    font-family:var(--font-body); font-size:13.5px; color:var(--text-inverse-muted);
+  }
+  .seal { display:inline-flex; align-items:center; gap:8px; }
+  .seal__dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--ok);
+    box-shadow:0 0 0 0 rgba(34,197,94,0.5);
+    animation:sealPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes sealPulse {
+    0%,100% { box-shadow:0 0 0 0 rgba(34,197,94,0.45); }
+    50%     { box-shadow:0 0 0 4px rgba(34,197,94,0); }
+  }
+  .seal__sep { color:var(--steel); }
+
+  /* Reveal de entrada suave */
+  .reveal { opacity:0; transform:translateY(14px); animation:reveal 640ms var(--ease-out) forwards; }
+  .reveal.d1 { animation-delay:80ms; }
+  .reveal.d2 { animation-delay:200ms; }
+  .reveal.d3 { animation-delay:320ms; }
+  .reveal.d4 { animation-delay:440ms; }
+  .reveal.d5 { animation-delay:560ms; }
+  @keyframes reveal { to { opacity:1; transform:none; } }
+
+  /* ============================================================
+     SEÇÃO CLARA (apenas para rolagem)
+     ============================================================ */
+  .section-light {
+    background:var(--g50); color:#0F172A;
+    padding:96px 24px;
+  }
+  .section-light__inner { max-width:var(--container-max); margin:0 auto; text-align:center; }
+  .section-light .kicker {
+    font-family:var(--font-body); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:0.16em; color:var(--blue-ink);
+    margin-bottom:14px;
+  }
+  .section-light h2 {
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(26px,3.6vw,40px); letter-spacing:-0.02em; color:#0F172A;
+    max-width:18ch; margin:0 auto 18px;
+  }
+  .section-light p {
+    font-family:var(--font-body); color:var(--g600); font-size:17px; line-height:1.6;
+    max-width:600px; margin:0 auto 40px;
+  }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; text-align:left; }
+  .card {
+    background:var(--white); border:1px solid #E2E8F0; border-radius:14px;
+    padding:26px; box-shadow:0 1px 2px rgba(15,23,42,0.04);
+  }
+  .card h3 { font-family:var(--font-display); font-weight:700; font-size:18px; color:#0F172A; margin-bottom:8px; }
+  .card p { font-size:14.5px; margin:0; color:var(--g600); }
+
+  /* ============================================================
+     RESPONSIVO
+     ============================================================ */
+  @media (max-width:820px) {
+    .nav__links { display:none; }
+    .cards { grid-template-columns:1fr; }
+    .scene { height:38vh; }
+  }
+
+  /* ============================================================
+     PREFERS-REDUCED-MOTION: estado estático saudável
+     ============================================================ */
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .h1 { animation:none; }
+    .seal__dot { animation:none; }
+    .reveal { animation:none; opacity:1; transform:none; }
+    .hero__inner { transform:none !important; opacity:1 !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ====================== NAVBAR ====================== -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <!-- Marca: símbolo de "nós conectados" (logo vivo) + wordmark -->
+      <a class="brand" href="#" aria-label="KLIT — página inicial">
+        <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <line x1="20" y1="11" x2="9" y2="22" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.75"/>
+          <line x1="20" y1="11" x2="24" y2="24" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.75"/>
+          <circle cx="20" cy="11" r="5.2" fill="#A3C5F1"/>
+          <circle cx="9"  cy="22" r="3.1" fill="#A3C5F1" fill-opacity="0.9"/>
+          <circle cx="24" cy="24" r="3.1" fill="#A3C5F1" fill-opacity="0.9"/>
+        </svg>
+        <span class="brand__name">KLIT</span>
+      </a>
+
+      <!-- Links centrais (somem em telas estreitas) -->
+      <div class="nav__links">
+        <a href="#">Serviços</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Planos</a>
+        <a href="#">Sobre</a>
+      </div>
+
+      <!-- CTA da direita -->
+      <a class="btn btn--inverse btn--sm" href="#">Falar com especialista</a>
+    </div>
+  </nav>
+
+  <!-- ====================== HERO ====================== -->
+  <header class="hero">
+    <div class="hero__inner" id="heroInner">
+
+      <!-- Cena animada: de um nó a uma rede (canvas para 60fps) -->
+      <div class="scene reveal d1">
+        <canvas id="grow" aria-hidden="true"></canvas>
+      </div>
+
+      <p class="eyebrow reveal d2">Serviços gerenciados de TI</p>
+
+      <h1 class="h1 reveal d3">Cresça sem perder o controle</h1>
+
+      <p class="subtitle reveal d4">
+        Da primeira máquina ao parque inteiro — a KLIT escala sua TI com monitoramento contínuo.
+      </p>
+
+      <div class="cta-row reveal d4">
+        <a class="btn btn--inverse btn--lg" href="#">
+          Falar com especialista
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a class="btn btn--ghost btn--lg" href="#">Ver planos</a>
+      </div>
+
+      <div class="seals reveal d5">
+        <span class="seal"><span class="seal__dot"></span>Escala sob controle</span>
+        <span class="seal__sep">·</span>
+        <span class="seal"><span class="seal__dot"></span>Monitoramento contínuo</span>
+        <span class="seal__sep">·</span>
+        <span class="seal"><span class="seal__dot"></span>Crescimento previsível</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ====================== SEÇÃO CLARA (rolagem) ====================== -->
+  <section class="section-light">
+    <div class="section-light__inner">
+      <p class="kicker">Pronta para escalar</p>
+      <h2>Sua TI cresce junto com o seu negócio</h2>
+      <p>Cada nova máquina, usuário ou filial entra na rede já monitorada. Você expande sem improviso, sem ponto cego e sem perder a visão do todo.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Onboarding sem atrito</h3>
+          <p>Novos equipamentos e usuários entram padronizados e monitorados desde o primeiro minuto.</p>
+        </div>
+        <div class="card">
+          <h3>Visão única do parque</h3>
+          <p>Um só painel para servidores, redes e endpoints — do nó isolado à operação inteira.</p>
+        </div>
+        <div class="card">
+          <h3>Capacidade planejada</h3>
+          <p>Acompanhamos consumo e tendências para você crescer com previsibilidade, sem surpresas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  "use strict";
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* =========================================================
+     ANIMAÇÃO CENTRAL — "DE UM NÓ A UMA REDE"
+     Um único nó se ramifica em uma rede próspera e organizada.
+     Canvas 2D, requestAnimationFrame, ~60fps, devicePixelRatio.
+     ========================================================= */
+  const canvas = document.getElementById('grow');
+  const ctx = canvas.getContext('2d');
+
+  const COL = {
+    base:  '163,197,241',   // azul-claro da marca (nós/arestas)
+    pulse: '126,179,255'    // pulso de dados
+  };
+
+  let W = 0, H = 0, DPR = 1;
+
+  // ---- Estado da rede ----
+  let nodes = [];     // {x,y, tx,ty, born, r, parent, pop}
+  let edges = [];     // {a,b, grow}  (grow 0..1 = comprimento desenhado)
+  let pulses = [];    // {edge,t,dir,speed}
+  let grid = [];      // slots-alvo (layout equilibrado em anel/órbitas)
+
+  // ---- Cronologia do ciclo de vida ----
+  const TARGET = 18;            // nós quando a rede amadurece (15–22)
+  const GROW_EVERY = 360;       // ms entre brotos
+  const HOLD_MS = 2000;         // segura a rede madura pulsando ~2s
+  const RESTART_MS = 900;       // suavização do recolhimento antes de reiniciar
+  let phase = 'growing';        // growing | mature | resetting
+  let phaseT = 0;
+  let nextSprout = 0;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  // --------- Layout-alvo: órbitas concêntricas equilibradas ---------
+  function buildGrid() {
+    grid = [];
+    const cx = W / 2, cy = H / 2;
+    const base = Math.min(W, H);
+    // anéis: contagem por anel cresce; raio proporcional à cena
+    const rings = [
+      { count: 1, rad: 0 },
+      { count: 5, rad: base * 0.22 },
+      { count: 7, rad: base * 0.40 },
+      { count: 6, rad: base * 0.56 }
+    ];
+    rings.forEach((ring, ri) => {
+      const offset = ri % 2 ? Math.PI / ring.count : 0;
+      for (let i = 0; i < ring.count; i++) {
+        const ang = offset + (i / ring.count) * Math.PI * 2;
+        // achatamento leve no eixo Y para caber em cenas largas
+        const x = cx + Math.cos(ang) * ring.rad * 1.18;
+        const y = cy + Math.sin(ang) * ring.rad * 0.92;
+        const jx = ring.rad ? rand(-base * 0.018, base * 0.018) : 0;
+        const jy = ring.rad ? rand(-base * 0.018, base * 0.018) : 0;
+        grid.push({ x: x + jx, y: y + jy, ring: ri, used: false });
+      }
+    });
+  }
+
+  // --------- Reinicia tudo para o nó único central ---------
+  function resetNetwork() {
+    nodes = [];
+    edges = [];
+    pulses = [];
+    buildGrid();
+    grid[0].used = true;
+    // nó semente no centro
+    nodes.push(makeNode(grid[0].x, grid[0].y, grid[0].x, grid[0].y, -1, 0));
+    phase = 'growing';
+    phaseT = 0;
+    nextSprout = performance.now() + 500;
+  }
+
+  function makeNode(x, y, tx, ty, parent, ring) {
+    return {
+      x, y, tx, ty,           // posição atual + alvo (tween)
+      sx: x, sy: y,           // origem do tween (para ease)
+      parent,
+      ring,
+      r: ring === 0 ? 10 : (ring <= 1 ? 7.5 : 6),  // hubs internos maiores
+      born: performance.now(),
+      tIn: 0,                 // 0..1 progresso de "pop-in"
+      phaseB: Math.random() * Math.PI * 2,  // fase de respiração
+      speedB: 0.55 + Math.random() * 0.4
+    };
+  }
+
+  // --------- Faz brotar um novo nó a partir de um existente ---------
+  function sprout() {
+    // escolhe slot livre mais próximo de algum nó já presente (crescimento orgânico para fora)
+    let best = null, bestParent = -1, bestD = Infinity;
+    for (let g = 0; g < grid.length; g++) {
+      if (grid[g].used) continue;
+      // prioriza preencher anéis internos antes dos externos
+      for (let n = 0; n < nodes.length; n++) {
+        const dx = grid[g].x - nodes[n].tx;
+        const dy = grid[g].y - nodes[n].ty;
+        // penaliza saltar anéis muito à frente para crescer de dentro para fora
+        const ringPenalty = Math.max(0, grid[g].ring - (nodes[n].ring + 1)) * 1e6;
+        const d = Math.hypot(dx, dy) + grid[g].ring * 8 + ringPenalty;
+        if (d < bestD) { bestD = d; best = g; bestParent = n; }
+      }
+    }
+    if (best === null) return false;
+
+    const g = grid[best];
+    g.used = true;
+    const parent = nodes[bestParent];
+    // nasce na posição do pai e desliza (tween) até o slot-alvo
+    const node = makeNode(parent.tx, parent.ty, g.x, g.y, bestParent, g.ring);
+    const newIdx = nodes.length;
+    nodes.push(node);
+    edges.push({ a: bestParent, b: newIdx, grow: 0 });
+    return true;
+  }
+
+  // --------- Pulso de dados em uma aresta amadurecida ---------
+  function spawnPulse() {
+    const ready = edges.filter(e => e.grow > 0.85);
+    if (!ready.length) return;
+    const e = ready[(Math.random() * ready.length) | 0];
+    pulses.push({
+      edge: e, t: Math.random() < 0.5 ? 0 : 1,
+      dir: Math.random() < 0.5 ? 1 : -1,
+      speed: 0.45 + Math.random() * 0.35
+    });
+  }
+
+  // --------- Setup de tamanho / DPR ---------
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  // --------- Loop principal ---------
+  let prev = performance.now();
+  let rafId = null;
+
+  function frame(now) {
+    const dt = Math.min((now - prev) / 1000, 0.05);
+    prev = now;
+    phaseT += dt;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // ---------- Máquina de estados do ciclo de vida ----------
+    if (phase === 'growing') {
+      if (!reduceMotion && now >= nextSprout && nodes.length < TARGET) {
+        if (sprout()) nextSprout = now + GROW_EVERY;
+      }
+      if (nodes.length >= TARGET) {
+        // espera as últimas arestas/tweens assentarem
+        const settled = edges.every(e => e.grow > 0.98) &&
+                        nodes.every(n => n.tIn > 0.98);
+        if (settled) { phase = 'mature'; phaseT = 0; }
+      }
+    } else if (phase === 'mature') {
+      if (phaseT * 1000 > HOLD_MS && !reduceMotion) { phase = 'resetting'; phaseT = 0; }
+    } else if (phase === 'resetting') {
+      if (phaseT * 1000 > RESTART_MS) { resetNetwork(); prev = performance.now(); }
+    }
+
+    // fator global de "recolhimento" suave ao reiniciar (rede colapsa de volta ao centro)
+    let collapse = 0;
+    if (phase === 'resetting') collapse = easeOut(Math.min(1, phaseT * 1000 / RESTART_MS));
+    const cx = W / 2, cy = H / 2;
+
+    // ---------- Atualiza nós (tween de chegada + respiração) ----------
+    nodes.forEach(n => {
+      // pop-in / deslize até o alvo
+      n.tIn = Math.min(1, n.tIn + dt * 2.6);
+      const k = easeOut(n.tIn);
+      let gx = n.sx + (n.tx - n.sx) * k;
+      let gy = n.sy + (n.ty - n.sy) * k;
+      // recolhimento ao reiniciar: puxa tudo de volta ao centro
+      if (collapse > 0) {
+        gx = gx + (cx - gx) * collapse;
+        gy = gy + (cy - gy) * collapse;
+      }
+      n.x = gx; n.y = gy;
+      n.phaseB += dt * n.speedB;
+    });
+
+    // ---------- Cresce o comprimento das arestas ----------
+    edges.forEach(e => { e.grow = Math.min(1, e.grow + dt * 2.4); });
+
+    // ---------- 1) ARESTAS (desenham do pai até o ponto crescido) ----------
+    ctx.lineWidth = 1.2;
+    edges.forEach(e => {
+      const A = nodes[e.a], B = nodes[e.b];
+      if (!A || !B) return;
+      const g = easeOut(e.grow);
+      const ex = A.x + (B.x - A.x) * g;
+      const ey = A.y + (B.y - A.y) * g;
+      const alpha = (0.10 + 0.12 * e.grow) * (1 - collapse * 0.7);
+      ctx.strokeStyle = `rgba(${COL.base},${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+    });
+
+    // ---------- 2) PULSOS de dados (na rede madura) ----------
+    if ((phase === 'mature' || (phase === 'growing' && nodes.length > 6)) && !reduceMotion) {
+      const want = phase === 'mature' ? 8 : 3;
+      if (pulses.length < want && Math.random() < 0.10) spawnPulse();
+    }
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.t += p.speed * dt * p.dir;
+      if (p.t > 1 || p.t < 0 || p.edge.grow < 0.5) { pulses.splice(i, 1); continue; }
+      const A = nodes[p.edge.a], B = nodes[p.edge.b];
+      if (!A || !B) { pulses.splice(i, 1); continue; }
+      const x = A.x + (B.x - A.x) * p.t;
+      const y = A.y + (B.y - A.y) * p.t;
+      ctx.save();
+      ctx.shadowColor = `rgba(${COL.pulse},0.9)`;
+      ctx.shadowBlur = 9;
+      ctx.fillStyle = `rgba(${COL.pulse},${0.95 * (1 - collapse)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 3) NÓS (glow + respiração saudável) ----------
+    nodes.forEach(n => {
+      const breathe = reduceMotion ? 0 : Math.sin(n.phaseB) * 0.10;
+      const pop = easeOut(n.tIn);
+      const r = n.r * pop * (1 + breathe) * (1 - collapse * 0.35);
+      if (r <= 0.2) return;
+      const isHub = n.ring <= 1;
+      const coreA = (0.92 + breathe * 0.3) * (1 - collapse * 0.5);
+
+      ctx.save();
+      ctx.shadowColor = `rgba(${COL.base},0.9)`;
+      ctx.shadowBlur = isHub ? 18 : 12;
+
+      // halo translúcido
+      ctx.fillStyle = `rgba(${COL.base},${0.16 * (1 - collapse * 0.6)})`;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // corpo
+      ctx.shadowBlur = isHub ? 14 : 9;
+      ctx.fillStyle = `rgba(${COL.base},${coreA})`;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // anel nos hubs internos (hierarquia)
+      if (isHub) {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = `rgba(${COL.base},${0.5 * (1 - collapse)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r * 1.35, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // --------- Boot ---------
+  resize();
+  resetNetwork();
+
+  if (reduceMotion) {
+    // Estado estático saudável: cresce a rede inteira instantaneamente e congela.
+    let guard = 0;
+    while (nodes.length < TARGET && guard++ < 200) sprout();
+    edges.forEach(e => e.grow = 1);
+    nodes.forEach(n => { n.x = n.tx; n.y = n.ty; n.sx = n.tx; n.sy = n.ty; n.tIn = 1; });
+    prev = performance.now();
+    requestAnimationFrame(frame);
+    setTimeout(() => { if (rafId) cancelAnimationFrame(rafId); }, 60);
+  } else {
+    rafId = requestAnimationFrame(frame);
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resize();
+      // reposiciona alvos para o novo tamanho mantendo a topologia atual:
+      // recria o grid e reatribui os slots na ordem de nascimento dos nós.
+      buildGrid();
+      grid.forEach(g => g.used = false);
+      nodes.forEach((n, i) => {
+        const slot = grid[Math.min(i, grid.length - 1)];
+        slot.used = true;
+        n.tx = slot.x; n.ty = slot.y; n.ring = slot.ring;
+        n.sx = n.x; n.sy = n.y; n.tIn = Math.min(n.tIn, 0.6);
+      });
+    }, 150);
+  });
+
+  /* =========================================================
+     SCROLL-DRIVEN sutil no conteúdo da hero
+     Nos últimos ~30% da rolagem da hero: scale 1->0.95,
+     translateY 0->-3vh, opacity 1->0.5. Gated por reduced-motion.
+     ========================================================= */
+  const heroInner = document.getElementById('heroInner');
+  const hero = document.querySelector('.hero');
+
+  if (!reduceMotion && heroInner && hero) {
+    let ticking = false;
+    function updateScroll() {
+      const heroH = hero.offsetHeight;
+      const raw = Math.min(Math.max(window.scrollY / heroH, 0), 1);
+      const start = 0.70;
+      const p = raw <= start ? 0 : (raw - start) / (1 - start);
+      heroInner.style.transform = `translateY(${-3 * p}vh) scale(${1 - 0.05 * p})`;
+      heroInner.style.opacity = (1 - 0.5 * p).toFixed(3);
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(updateScroll); }
+    }, { passive: true });
+    updateScroll();
+  }
+})();
+</script>
+</body>
+</html>

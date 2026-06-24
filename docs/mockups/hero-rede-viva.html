@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLIT — Sua operação nunca para</title>
+
+<!-- Pré-conexão + Google Fonts (Manrope + Inter) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  /* ============================================================
+     TOKENS DE MARCA KLIT (premium, calmo, técnico)
+     ============================================================ */
+  :root {
+    --navy-black:#0C121D; --navy-dark:#1E2B40; --navy-mid:#334663; --steel:#4B6387;
+    --blue-pale:#A3C5F1; --blue-2:#7EB3FF; --blue-3:#83A2CD; --blue-ink:#2E6BB8;
+    --white:#FFFFFF; --g50:#F8FAFC; --g300:#CBD5E1; --g600:#475569;
+    --text-inverse-muted:#B7C4D6; --border-inverse:rgba(163,197,241,0.22);
+    --ok:#22C55E; --warn:#F59E0B; --err:#EF4444;
+    --font-display:'Manrope',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+    --radius-md:10px; --radius-pill:999px; --ease-out:cubic-bezier(0.16,1,0.3,1); --container-max:1200px;
+  }
+
+  /* ============================================================
+     RESET / BASE
+     ============================================================ */
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:var(--font-body);
+    color:var(--white);
+    background:var(--navy-black);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  a { color:inherit; text-decoration:none; }
+
+  /* ============================================================
+     NAVBAR fixa
+     ============================================================ */
+  .nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    height:68px;
+    display:flex; align-items:center;
+    background:rgba(12,18,29,0.55);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-inverse);
+  }
+  .nav__inner {
+    width:100%; max-width:var(--container-max);
+    margin:0 auto; padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand__mark { width:30px; height:30px; flex:none; display:block; }
+  .brand__name { font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:0.02em; color:var(--white); }
+
+  .nav__links { display:flex; align-items:center; gap:30px; }
+  .nav__links a {
+    font-family:var(--font-body); font-weight:500; font-size:14.5px;
+    color:var(--text-inverse-muted);
+    transition:color 140ms var(--ease-out);
+  }
+  .nav__links a:hover { color:var(--white); }
+
+  /* ============================================================
+     BOTÕES pílula
+     ============================================================ */
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-body); font-weight:600;
+    border-radius:var(--radius-pill);
+    cursor:pointer; border:1px solid transparent;
+    transition:transform 140ms var(--ease-out), background 240ms var(--ease-out), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+    white-space:nowrap;
+  }
+  .btn:hover { transform:translateY(-1px); }
+  .btn:active { transform:translateY(1px); }
+
+  .btn--sm { padding:9px 16px; font-size:13.5px; }
+  .btn--lg { padding:14px 26px; font-size:15.5px; }
+
+  .btn--inverse {
+    background:var(--blue-pale); color:var(--navy-black);
+    box-shadow:0 6px 20px -8px rgba(163,197,241,0.6);
+  }
+  .btn--inverse:hover { background:#b6d2f6; box-shadow:0 10px 28px -8px rgba(163,197,241,0.7); }
+
+  .btn--ghost {
+    background:transparent; color:var(--white);
+    border-color:var(--border-inverse);
+  }
+  .btn--ghost:hover { border-color:rgba(163,197,241,0.5); background:rgba(163,197,241,0.06); }
+
+  .btn svg { display:block; }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero {
+    position:relative;
+    min-height:100vh;
+    padding:68px 24px 56px; /* compensa navbar */
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    background:radial-gradient(120% 120% at 78% 0%, #1E2B40 0%, #0C121D 62%);
+    overflow:hidden;
+  }
+  /* Textura sutil de grade pontilhada, mascarada para sumir nas bordas */
+  .hero::before {
+    content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:radial-gradient(rgba(163,197,241,0.5) 1px, transparent 1px);
+    background-size:26px 26px;
+    opacity:0.10;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+    mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+  }
+
+  /* Wrapper interno que sofre o efeito scroll-driven */
+  .hero__inner {
+    position:relative; z-index:1;
+    width:100%; max-width:1100px;
+    display:flex; flex-direction:column; align-items:center;
+    will-change:transform, opacity;
+  }
+
+  /* Cena (animação central) */
+  .scene {
+    position:relative;
+    width:90%; max-width:1100px; height:46vh; min-height:320px;
+    margin:0 auto 8px;
+  }
+  .scene svg { width:100%; height:100%; display:block; overflow:visible; }
+
+  /* ----- Bloco de texto ----- */
+  .eyebrow {
+    font-family:var(--font-body); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:0.16em;
+    color:var(--blue-pale);
+    margin-bottom:18px;
+  }
+
+  .h1 {
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(34px, 5.4vw, 60px);
+    line-height:1.05; letter-spacing:-0.02em;
+    max-width:14ch; margin:0 auto 18px;
+    /* Gradiente animado em cores claras + clip no texto */
+    background:linear-gradient(100deg,#A3C5F1,#FFFFFF,#7EB3FF,#A3C5F1);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:titleSheen 9s ease-in-out infinite;
+  }
+  @keyframes titleSheen {
+    0%   { background-position:0% 50%; }
+    50%  { background-position:100% 50%; }
+    100% { background-position:0% 50%; }
+  }
+
+  .subtitle {
+    font-family:var(--font-body); font-weight:400;
+    font-size:clamp(15px, 1.6vw, 18px); line-height:1.55;
+    color:var(--text-inverse-muted);
+    max-width:540px; margin:0 auto 30px;
+  }
+
+  .cta-row {
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    flex-wrap:wrap; margin-bottom:28px;
+  }
+
+  /* Selos */
+  .seals {
+    display:flex; align-items:center; justify-content:center; gap:10px 22px;
+    flex-wrap:wrap;
+    font-family:var(--font-body); font-size:13.5px; color:var(--text-inverse-muted);
+  }
+  .seal { display:inline-flex; align-items:center; gap:8px; }
+  .seal__dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--ok);
+    box-shadow:0 0 0 0 rgba(34,197,94,0.5);
+    animation:sealPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes sealPulse {
+    0%,100% { box-shadow:0 0 0 0 rgba(34,197,94,0.45); }
+    50%     { box-shadow:0 0 0 4px rgba(34,197,94,0); }
+  }
+  .seal__sep { color:var(--steel); }
+
+  /* Reveal de entrada suave */
+  .reveal { opacity:0; transform:translateY(14px); animation:reveal 640ms var(--ease-out) forwards; }
+  .reveal.d1 { animation-delay:80ms; }
+  .reveal.d2 { animation-delay:200ms; }
+  .reveal.d3 { animation-delay:320ms; }
+  .reveal.d4 { animation-delay:440ms; }
+  .reveal.d5 { animation-delay:560ms; }
+  @keyframes reveal { to { opacity:1; transform:none; } }
+
+  /* ============================================================
+     SEÇÃO CLARA (apenas para rolagem)
+     ============================================================ */
+  .section-light {
+    background:var(--g50); color:#0F172A;
+    padding:96px 24px;
+  }
+  .section-light__inner { max-width:var(--container-max); margin:0 auto; text-align:center; }
+  .section-light .kicker {
+    font-family:var(--font-body); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:0.16em; color:var(--blue-ink);
+    margin-bottom:14px;
+  }
+  .section-light h2 {
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(26px,3.6vw,40px); letter-spacing:-0.02em; color:#0F172A;
+    max-width:18ch; margin:0 auto 18px;
+  }
+  .section-light p {
+    font-family:var(--font-body); color:var(--g600); font-size:17px; line-height:1.6;
+    max-width:600px; margin:0 auto 40px;
+  }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; text-align:left; }
+  .card {
+    background:var(--white); border:1px solid #E2E8F0; border-radius:14px;
+    padding:26px; box-shadow:0 1px 2px rgba(15,23,42,0.04);
+  }
+  .card h3 { font-family:var(--font-display); font-weight:700; font-size:18px; color:#0F172A; margin-bottom:8px; }
+  .card p { font-size:14.5px; margin:0; color:var(--g600); }
+
+  /* ============================================================
+     RESPONSIVO
+     ============================================================ */
+  @media (max-width:820px) {
+    .nav__links { display:none; }
+    .cards { grid-template-columns:1fr; }
+    .scene { height:38vh; }
+  }
+
+  /* ============================================================
+     PREFERS-REDUCED-MOTION: estado estático saudável
+     ============================================================ */
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .h1 { animation:none; }
+    .seal__dot { animation:none; }
+    .reveal { animation:none; opacity:1; transform:none; }
+    .hero__inner { transform:none !important; opacity:1 !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ====================== NAVBAR ====================== -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <!-- Marca: símbolo de "nós conectados" (logo vivo) + wordmark -->
+      <a class="brand" href="#" aria-label="KLIT — página inicial">
+        <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <!-- arestas -->
+          <line x1="20" y1="11" x2="9" y2="22" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.75"/>
+          <line x1="20" y1="11" x2="24" y2="24" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.75"/>
+          <!-- nó grande -->
+          <circle cx="20" cy="11" r="5.2" fill="#A3C5F1"/>
+          <!-- nós menores -->
+          <circle cx="9"  cy="22" r="3.1" fill="#A3C5F1" fill-opacity="0.9"/>
+          <circle cx="24" cy="24" r="3.1" fill="#A3C5F1" fill-opacity="0.9"/>
+        </svg>
+        <span class="brand__name">KLIT</span>
+      </a>
+
+      <!-- Links centrais (somem em telas estreitas) -->
+      <div class="nav__links">
+        <a href="#">Serviços</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Planos</a>
+        <a href="#">Sobre</a>
+      </div>
+
+      <!-- CTA da direita -->
+      <a class="btn btn--inverse btn--sm" href="#">Falar com especialista</a>
+    </div>
+  </nav>
+
+  <!-- ====================== HERO ====================== -->
+  <header class="hero">
+    <div class="hero__inner" id="heroInner">
+
+      <!-- Cena animada: a malha viva (canvas para 60fps) -->
+      <div class="scene reveal d1">
+        <canvas id="mesh" aria-hidden="true"></canvas>
+      </div>
+
+      <p class="eyebrow reveal d2">Serviços gerenciados de TI</p>
+
+      <h1 class="h1 reveal d3">Sua operação nunca para</h1>
+
+      <p class="subtitle reveal d4">
+        Monitoramento contínuo que detecta, isola e corrige — antes de você sentir.
+      </p>
+
+      <div class="cta-row reveal d4">
+        <a class="btn btn--inverse btn--lg" href="#">
+          Falar com especialista
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a class="btn btn--ghost btn--lg" href="#">Ver planos</a>
+      </div>
+
+      <div class="seals reveal d5">
+        <span class="seal"><span class="seal__dot"></span>99,9% uptime</span>
+        <span class="seal__sep">·</span>
+        <span class="seal"><span class="seal__dot"></span>Resposta &lt; 15min</span>
+        <span class="seal__sep">·</span>
+        <span class="seal"><span class="seal__dot"></span>Backup diário</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ====================== SEÇÃO CLARA (rolagem) ====================== -->
+  <section class="section-light">
+    <div class="section-light__inner">
+      <p class="kicker">Cobertura completa</p>
+      <h2>TI gerenciada de ponta a ponta</h2>
+      <p>Da infraestrutura ao endpoint, do backup à segurança — uma só equipe cuidando da continuidade do seu negócio, 24 horas por dia.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Monitoramento 24/7</h3>
+          <p>Telemetria contínua de servidores, redes e endpoints, com detecção proativa de anomalias.</p>
+        </div>
+        <div class="card">
+          <h3>Resposta a incidentes</h3>
+          <p>Isolamento automático e reroteamento para manter a operação de pé enquanto corrigimos a causa.</p>
+        </div>
+        <div class="card">
+          <h3>Backup e recuperação</h3>
+          <p>Cópias diárias verificadas e planos de recuperação testados para zero perda de dados.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  "use strict";
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* =========================================================
+     ANIMAÇÃO CENTRAL — "A REDE VIVA QUE SE CURA SOZINHA"
+     Canvas 2D, requestAnimationFrame, ~60fps.
+     ========================================================= */
+  const canvas = document.getElementById('mesh');
+  const ctx = canvas.getContext('2d');
+
+  // Paleta (em sintonia com os tokens da marca)
+  const COL = {
+    node:   'rgba(163,197,241,',   // azul-claro translúcido (alfa concatenado depois)
+    edge:   'rgba(163,197,241,',
+    ok:     '163,197,241',         // estado saudável
+    warn:   '245,158,11',          // âmbar
+    err:    '239,68,68',           // vermelho
+    heal:   '34,197,94',           // verde (cura)
+    pulse:  '126,179,255'          // pulso de dados
+  };
+
+  let W = 0, H = 0, DPR = 1;
+  let nodes = [], edges = [];
+  let pulses = [];        // pulsos de dados percorrendo arestas
+  let healWaves = [];     // ondas de "correção" emanando dos vizinhos
+  let reroute = null;     // caminho alternativo aceso temporariamente
+  let lastEvent = 0;      // controle do tempo do próximo evento de falha
+
+  // --------- Construção da malha ---------
+  function buildMesh() {
+    const rect = canvas.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    nodes = [];
+    edges = [];
+    pulses = [];
+    healWaves = [];
+    reroute = null;
+
+    // 14 nós distribuídos com leve jitter; alguns são "hubs" (maiores)
+    const N = 14;
+    const hubsIdx = new Set([2, 6, 9]); // índices que serão hubs
+    // posicionamento: grade orgânica 5x3 com jitter, recortada para caber
+    const cols = 5, rows = 3;
+    let i = 0;
+    const placed = [];
+    for (let r = 0; r < rows && placed.length < N; r++) {
+      for (let c = 0; c < cols && placed.length < N; c++) {
+        // descarta alguns slots para a malha não ficar uma grade perfeita
+        if ((r === 0 && c === 2) || (r === 2 && c === 2)) { continue; }
+        const px = (c + 0.5) / cols;
+        const py = (r + 0.5) / rows;
+        const jitterX = (Math.random() - 0.5) * 0.10;
+        const jitterY = (Math.random() - 0.5) * 0.12;
+        placed.push({ x: px + jitterX, y: py + jitterY });
+      }
+    }
+
+    placed.forEach((p, idx) => {
+      const isHub = hubsIdx.has(idx);
+      nodes.push({
+        bx: p.x, by: p.y,                // posição base (0..1)
+        x: p.x * W, y: p.y * H,
+        r: isHub ? 9 : 5.2,              // raio
+        hub: isHub,
+        phase: Math.random() * Math.PI * 2, // fase da "respiração"
+        speed: 0.6 + Math.random() * 0.4,
+        state: 'ok',                     // ok | failing | healing
+        t: 0                             // timer do estado
+      });
+    });
+
+    // --------- Arestas: conecta cada nó aos vizinhos mais próximos ---------
+    const maxDist = Math.min(W, H) * 0.42;
+    for (let a = 0; a < nodes.length; a++) {
+      // calcula distâncias para escolher 2-3 vizinhos
+      const dists = [];
+      for (let b = 0; b < nodes.length; b++) {
+        if (a === b) continue;
+        const dx = nodes[a].x - nodes[b].x, dy = nodes[a].y - nodes[b].y;
+        dists.push({ b, d: Math.hypot(dx, dy) });
+      }
+      dists.sort((m, n) => m.d - n.d);
+      const k = nodes[a].hub ? 4 : 2 + (Math.random() < 0.5 ? 1 : 0);
+      for (let j = 0; j < k && j < dists.length; j++) {
+        const b = dists[j].b;
+        if (dists[j].d > maxDist && j >= 2) continue;
+        // evita duplicar aresta
+        if (!edges.some(e => (e.a === a && e.b === b) || (e.a === b && e.b === a))) {
+          edges.push({ a, b, flash: 0 });
+        }
+      }
+    }
+
+    // --------- Pulsos de dados iniciais ---------
+    for (let p = 0; p < 7; p++) spawnPulse();
+
+    lastEvent = performance.now() + 2200;
+  }
+
+  // mapa de adjacência (sob demanda)
+  function neighborsOf(nodeIndex) {
+    const res = [];
+    edges.forEach(e => {
+      if (e.a === nodeIndex) res.push(e.b);
+      else if (e.b === nodeIndex) res.push(e.a);
+    });
+    return res;
+  }
+
+  // --------- Cria um pulso de dados em uma aresta aleatória ---------
+  function spawnPulse() {
+    if (edges.length === 0) return;
+    const e = edges[(Math.random() * edges.length) | 0];
+    pulses.push({
+      edge: e,
+      t: 0,
+      dir: Math.random() < 0.5 ? 1 : -1,
+      speed: 0.18 + Math.random() * 0.12, // unidades por segundo
+      special: false
+    });
+  }
+
+  // --------- Dispara um EVENTO de falha + autocura ---------
+  function triggerEvent() {
+    // escolhe um nó saudável aleatório (de preferência não-hub para soar mais realista)
+    const candidates = nodes.map((n, i) => i).filter(i => nodes[i].state === 'ok');
+    if (candidates.length === 0) return;
+    const idx = candidates[(Math.random() * candidates.length) | 0];
+    const node = nodes[idx];
+    node.state = 'failing';
+    node.t = 0;
+
+    // faz as arestas do nó piscarem
+    edges.forEach(e => { if (e.a === idx || e.b === idx) e.flash = 1; });
+
+    // após ~1s, a malha reage: ondas de cura dos vizinhos + caminho alternativo aceso
+    setTimeout(() => {
+      if (node.state !== 'failing') return;
+      node.state = 'healing';
+      node.t = 0;
+
+      const nbrs = neighborsOf(idx);
+      // onda de correção emanando de cada vizinho em direção ao nó
+      nbrs.forEach(nb => {
+        healWaves.push({ from: nb, to: idx, t: 0, life: 0.9 });
+        // pulso especial de "correção" viajando pela aresta
+        const e = edges.find(ed => (ed.a === nb && ed.b === idx) || (ed.a === idx && ed.b === nb));
+        if (e) {
+          pulses.push({
+            edge: e, t: e.a === nb ? 0 : 1, dir: e.a === nb ? 1 : -1,
+            speed: 0.55, special: true
+          });
+        }
+      });
+
+      // Reroteamento: acende um caminho alternativo entre dois vizinhos (contorna o nó)
+      if (nbrs.length >= 2) {
+        reroute = { a: nbrs[0], b: nbrs[1], t: 0, life: 1.4 };
+      }
+
+      // volta ao saudável depois da cura
+      setTimeout(() => {
+        node.state = 'ok';
+        node.t = 0;
+      }, 1200);
+    }, 1000);
+  }
+
+  // --------- Helpers de desenho ---------
+  function nodeColor(node, alpha) {
+    if (node.state === 'failing') {
+      // pisca entre âmbar e vermelho enquanto escurece
+      const blink = 0.5 + 0.5 * Math.sin(node.t * 14);
+      const c = blink > 0.5 ? COL.err : COL.warn;
+      return `rgba(${c},${alpha})`;
+    }
+    if (node.state === 'healing') {
+      return `rgba(${COL.heal},${alpha})`;
+    }
+    return `rgba(${COL.ok},${alpha})`;
+  }
+
+  // --------- Loop principal ---------
+  let prev = performance.now();
+
+  function frame(now) {
+    const dt = Math.min((now - prev) / 1000, 0.05); // delta em segundos (clamp)
+    prev = now;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // posições base -> pixels (em caso de resize já tratado em buildMesh)
+    // 1) ARESTAS
+    ctx.lineWidth = 1;
+    edges.forEach(e => {
+      const A = nodes[e.a], B = nodes[e.b];
+      let alpha = 0.16;
+      // se uma das pontas está falhando, a aresta pisca
+      if (A.state === 'failing' || B.state === 'failing' || e.flash > 0.01) {
+        const blink = 0.5 + 0.5 * Math.sin(now * 0.02);
+        alpha = 0.10 + 0.32 * blink * Math.max(e.flash, (A.state === 'failing' || B.state === 'failing') ? 1 : 0);
+        e.flash = Math.max(0, e.flash - dt * 0.7);
+      }
+      ctx.strokeStyle = COL.edge + alpha + ')';
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(B.x, B.y);
+      ctx.stroke();
+    });
+
+    // 1b) CAMINHO ALTERNATIVO (reroteamento aceso)
+    if (reroute) {
+      reroute.t += dt;
+      const A = nodes[reroute.a], B = nodes[reroute.b];
+      const k = Math.min(1, reroute.t / 0.4);                 // acende
+      const fade = Math.max(0, 1 - Math.max(0, reroute.t - 0.9) / 0.5); // some
+      const a = 0.6 * k * fade;
+      if (a > 0.01) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(${COL.heal},${a})`;
+        ctx.lineWidth = 2;
+        ctx.shadowColor = `rgba(${COL.heal},${a})`;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (reroute.t > reroute.life) reroute = null;
+    }
+
+    // 2) PULSOS de dados
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.t += p.speed * dt * p.dir;
+      // remove ao terminar
+      if (p.t > 1 || p.t < 0) {
+        pulses.splice(i, 1);
+        if (!p.special && pulses.filter(x => !x.special).length < 7) spawnPulse();
+        continue;
+      }
+      const A = nodes[p.edge.a], B = nodes[p.edge.b];
+      const x = A.x + (B.x - A.x) * p.t;
+      const y = A.y + (B.y - A.y) * p.t;
+      const col = p.special ? COL.heal : COL.pulse;
+      const rad = p.special ? 3.2 : 2.0;
+      ctx.save();
+      ctx.shadowColor = `rgba(${col},0.9)`;
+      ctx.shadowBlur = p.special ? 12 : 8;
+      ctx.fillStyle = `rgba(${col},0.95)`;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3) ONDAS de cura (anéis que emanam dos vizinhos)
+    for (let i = healWaves.length - 1; i >= 0; i--) {
+      const w = healWaves[i];
+      w.t += dt;
+      const A = nodes[w.from];
+      const prog = w.t / w.life;
+      if (prog >= 1) { healWaves.splice(i, 1); continue; }
+      const radius = 6 + prog * 26;
+      const a = (1 - prog) * 0.55;
+      ctx.strokeStyle = `rgba(${COL.heal},${a})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(A.x, A.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 4) NÓS (com respiração sutil + glow)
+    nodes.forEach(n => {
+      n.t += dt;
+      n.phase += dt * n.speed;
+      // respiração: leve variação de escala e opacidade (lento)
+      const breathe = reduceMotion ? 0 : Math.sin(n.phase) * 0.12;
+      let r = n.r * (1 + breathe);
+      let coreAlpha = 0.9 + breathe * 0.4;
+
+      // estados especiais ajustam aparência
+      if (n.state === 'failing') {
+        r = n.r * (0.82 + 0.05 * Math.sin(n.t * 14)); // encolhe/escurece
+        coreAlpha = 0.55;
+      } else if (n.state === 'healing') {
+        const k = Math.min(1, n.t / 1.2);
+        r = n.r * (1.15 - 0.15 * k);
+        coreAlpha = 0.9;
+      }
+
+      // glow externo
+      ctx.save();
+      ctx.shadowColor = nodeColor(n, 0.9);
+      ctx.shadowBlur = n.hub ? 18 : 12;
+
+      // halo translúcido
+      ctx.fillStyle = nodeColor(n, 0.18);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // corpo do nó
+      ctx.shadowBlur = n.hub ? 14 : 9;
+      ctx.fillStyle = nodeColor(n, coreAlpha);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // anel interno nos hubs (dá hierarquia visual)
+      if (n.hub) {
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = nodeColor(n, 0.5);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r * 1.35, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // 5) Agenda de EVENTOS (~5–6s), gated por reduced-motion
+    if (!reduceMotion && now > lastEvent) {
+      triggerEvent();
+      lastEvent = now + 5000 + Math.random() * 1500; // 5–6.5s
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // --------- Resize: recalcula posições em pixels ---------
+  function onResize() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === W && rect.height === H && nodes.length) {
+      // sem mudança real
+      return;
+    }
+    buildMesh();
+  }
+
+  let rafId = null;
+  buildMesh();
+
+  if (reduceMotion) {
+    // Estado estático saudável: desenha um frame e para.
+    // (loop ainda roda para respiração? não — mantemos quieto)
+    prev = performance.now();
+    // desenha um único quadro estático
+    requestAnimationFrame(frame);
+    // cancela logo depois para congelar
+    setTimeout(() => { if (rafId) cancelAnimationFrame(rafId); }, 60);
+  } else {
+    rafId = requestAnimationFrame(frame);
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(onResize, 150);
+  });
+
+  /* =========================================================
+     SCROLL-DRIVEN sutil no conteúdo da hero
+     Nos últimos ~30% da rolagem da hero: scale 1->0.95,
+     translateY 0->-3vh, opacity 1->0.5. Gated por reduced-motion.
+     ========================================================= */
+  const heroInner = document.getElementById('heroInner');
+  const hero = document.querySelector('.hero');
+
+  if (!reduceMotion && heroInner && hero) {
+    let ticking = false;
+
+    function updateScroll() {
+      const heroH = hero.offsetHeight;
+      const y = window.scrollY;
+      // progresso 0..1 ao longo da altura da hero
+      const raw = Math.min(Math.max(y / heroH, 0), 1);
+      // só age nos últimos 30%
+      const start = 0.70;
+      const p = raw <= start ? 0 : (raw - start) / (1 - start);
+
+      const scale = 1 - 0.05 * p;          // 1 -> 0.95
+      const ty = -3 * p;                    // 0 -> -3vh
+      const op = 1 - 0.5 * p;               // 1 -> 0.5
+
+      heroInner.style.transform = `translateY(${ty}vh) scale(${scale})`;
+      heroInner.style.opacity = op.toFixed(3);
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScroll);
+      }
+    }, { passive: true });
+
+    updateScroll();
+  }
+})();
+</script>
+</body>
+</html>

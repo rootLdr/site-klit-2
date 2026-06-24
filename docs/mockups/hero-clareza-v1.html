@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLIT — Hero "Clareza dentro da lente" (mockup v1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* tokens KLIT */
+    --navy-black:#0C121D; --navy-dark:#1E2B40; --navy-mid:#334663; --steel:#4B6387;
+    --blue-pale:#A3C5F1; --blue-2:#7EB3FF; --blue-3:#83A2CD; --blue-ink:#2E6BB8;
+    --white:#FFFFFF; --g50:#F8FAFC; --g300:#CBD5E1; --g600:#475569;
+    --text-inverse-muted:#B7C4D6;
+    --border-inverse:rgba(163,197,241,0.22);
+    --font-display:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --radius-md:10px; --radius-pill:999px;
+    --ease-out:cubic-bezier(0.16,1,0.3,1);
+    --container-max:1200px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:var(--font-body);background:var(--navy-black);color:var(--white);
+       -webkit-font-smoothing:antialiased;}
+
+  /* ---------- NAVBAR ---------- */
+  .nav{position:fixed;top:0;left:0;width:100%;z-index:100;
+       background:rgba(12,18,29,0.55);backdrop-filter:saturate(160%) blur(14px);
+       border-bottom:1px solid var(--border-inverse);}
+  .nav__inner{max-width:var(--container-max);margin:0 auto;padding:14px 32px;
+       display:flex;align-items:center;justify-content:space-between;gap:24px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand__mark{width:30px;height:30px;flex:none;}
+  .brand__name{font-family:var(--font-display);font-weight:700;font-size:19px;
+       letter-spacing:.02em;color:var(--white);}
+  .nav__links{display:flex;gap:30px;}
+  .nav__links a{font-size:15px;font-weight:500;color:var(--text-inverse-muted);
+       text-decoration:none;transition:color .14s var(--ease-out);}
+  .nav__links a:hover{color:var(--white);}
+  @media (max-width:820px){.nav__links{display:none;}}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{font-family:var(--font-body);font-weight:600;font-size:15px;border-radius:var(--radius-pill);
+       padding:11px 20px;border:1px solid transparent;cursor:pointer;text-decoration:none;
+       display:inline-flex;align-items:center;gap:8px;transition:transform .14s var(--ease-out),
+       background .2s var(--ease-out),border-color .2s var(--ease-out);white-space:nowrap;}
+  .btn:active{transform:translateY(1px);}
+  .btn--inverse{background:var(--blue-pale);color:var(--navy-black);}
+  .btn--inverse:hover{background:#b9d2f5;transform:translateY(-1px);}
+  .btn--ghost{background:transparent;color:var(--white);border-color:var(--border-inverse);}
+  .btn--ghost:hover{background:rgba(163,197,241,0.08);}
+  .btn--lg{padding:15px 28px;font-size:16px;}
+  .btn--sm{padding:9px 16px;font-size:14px;}
+
+  /* ---------- HERO ---------- */
+  .hero{min-height:100vh;position:relative;overflow:hidden;display:flex;
+        flex-direction:column;align-items:center;justify-content:center;
+        background:radial-gradient(120% 120% at 78% 0%, #1E2B40 0%, #0C121D 62%);
+        padding:120px 24px 64px;}
+  /* faint dotted grid texture */
+  .hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+        background-image:radial-gradient(var(--border-inverse) 1px, transparent 1px);
+        background-size:34px 34px;
+        -webkit-mask-image:radial-gradient(80% 70% at 72% 18%, #000 25%, transparent 78%);
+        mask-image:radial-gradient(80% 70% at 72% 18%, #000 25%, transparent 78%);}
+  .hero__inner{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;
+        align-items:center;will-change:transform,opacity;}
+
+  /* ---------- SCENE (lentes) ---------- */
+  .scene{position:relative;width:90%;max-width:1100px;aspect-ratio:1000/420;margin:0 auto;}
+  .scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;}
+  .layer-blur{z-index:1;}
+  .layer-fill{z-index:2;}
+  .layer-sharp{z-index:3;}
+  .layer-frame{z-index:4;}
+
+  .marquee{font-family:var(--font-body);font-weight:500;font-size:30px;}
+  .marquee-move{animation:marquee 32s linear infinite;}
+  @keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-1000px);}}
+
+  .txt-blur{fill:var(--steel);opacity:.38;filter:blur(7px);}
+  .txt-sharp{fill:var(--blue-pale);opacity:1;}
+  .lens-fill{fill:var(--navy-black);}              /* cobre o texto borrado dentro da lente */
+  .lens-stroke{fill:none;stroke:var(--blue-pale);stroke-width:4;}
+  .link-line{stroke:var(--blue-pale);stroke-width:3;fill:none;stroke-linecap:round;opacity:.85;}
+  .node{fill:var(--blue-pale);}
+  .pulse{fill:var(--white);}
+
+  /* ---------- TÍTULO / COPY ---------- */
+  .eyebrow{font-family:var(--font-body);font-weight:600;font-size:13px;letter-spacing:.16em;
+        text-transform:uppercase;color:var(--blue-pale);margin-top:40px;}
+  h1{font-family:var(--font-display);font-weight:800;line-height:1.04;letter-spacing:-0.03em;
+        font-size:clamp(40px,7vw,84px);text-align:center;margin-top:14px;
+        background:linear-gradient(100deg,#A3C5F1 0%,#FFFFFF 32%,#7EB3FF 60%,#A3C5F1 100%);
+        background-size:220% auto;-webkit-background-clip:text;background-clip:text;
+        color:transparent;animation:grad 9s ease-in-out infinite;}
+  @keyframes grad{0%{background-position:0% center;}50%{background-position:100% center;}100%{background-position:0% center;}}
+  .sub{font-family:var(--font-body);font-size:clamp(17px,2.2vw,20px);line-height:1.6;
+        color:var(--text-inverse-muted);text-align:center;margin-top:18px;max-width:540px;}
+  .cta-row{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;justify-content:center;}
+  .badges{display:flex;gap:22px;margin-top:34px;color:var(--text-inverse-muted);
+        font-size:14px;flex-wrap:wrap;justify-content:center;}
+  .badges span{display:inline-flex;align-items:center;gap:8px;}
+  .dot-ok{width:8px;height:8px;border-radius:50%;background:#22C55E;
+        box-shadow:0 0 0 4px rgba(34,197,94,.16);}
+
+  /* ---------- seção seguinte (só pra mostrar o scroll) ---------- */
+  .next{background:var(--g50);color:#0F172A;padding:120px 32px;text-align:center;}
+  .next h2{font-family:var(--font-display);font-weight:700;font-size:34px;letter-spacing:-0.02em;}
+  .next p{font-family:var(--font-body);color:var(--g600);margin-top:12px;font-size:18px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .marquee-move,h1{animation:none;}
+    *{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <div class="brand">
+        <!-- símbolo "nós conectados" desenhado (eco do logo) -->
+        <svg class="brand__mark" viewBox="0 0 40 40" fill="none">
+          <circle cx="13" cy="24" r="8" fill="#A3C5F1"/>
+          <circle cx="27" cy="14" r="4.5" fill="#A3C5F1"/>
+          <circle cx="30" cy="27" r="3" fill="#A3C5F1"/>
+          <path d="M16 20 L25 15 M18 25 L28 26" stroke="#A3C5F1" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand__name">KLIT</span>
+      </div>
+      <div class="nav__links">
+        <a href="#">Serviços</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Planos</a>
+        <a href="#">Sobre</a>
+      </div>
+      <a href="#" class="btn btn--inverse btn--sm">Falar com especialista</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero__inner" id="heroInner">
+
+      <!-- CENA DAS LENTES (4 camadas sobrepostas) -->
+      <div class="scene">
+
+        <!-- CAMADA 1: texto borrado correndo (TI "sem visibilidade") -->
+        <svg class="layer-blur" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+          <g class="marquee-move">
+            <text class="marquee txt-blur" x="0" y="222" textLength="2000" lengthAdjust="spacing">uptime 99,98%   ·   backup 03:12 ✓   ·   latência 142 ms   ·   cpu 38%   ·   rede estável   ·   monitorado 24/7   ·   uptime 99,98%   ·   backup 03:12 ✓   ·   latência 142 ms   ·   cpu 38%   ·   rede estável   ·   monitorado 24/7   ·   </text>
+          </g>
+        </svg>
+
+        <!-- CAMADA 2: preenchimento das lentes (cobre o borrado) -->
+        <svg class="layer-fill" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+          <circle class="lens-fill" cx="250" cy="210" r="186"/>
+          <circle class="lens-fill" cx="750" cy="210" r="186"/>
+        </svg>
+
+        <!-- CAMADA 3: MESMO texto nítido, recortado só dentro das lentes -->
+        <svg class="layer-sharp" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <clipPath id="lensClip" clipPathUnits="userSpaceOnUse">
+              <circle cx="250" cy="210" r="186"/>
+              <circle cx="750" cy="210" r="186"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#lensClip)">
+            <g class="marquee-move">
+              <text class="marquee txt-sharp" x="0" y="222" textLength="2000" lengthAdjust="spacing">uptime 99,98%   ·   backup 03:12 ✓   ·   latência 142 ms   ·   cpu 38%   ·   rede estável   ·   monitorado 24/7   ·   uptime 99,98%   ·   backup 03:12 ✓   ·   latência 142 ms   ·   cpu 38%   ·   rede estável   ·   monitorado 24/7   ·   </text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- CAMADA 4: contorno das lentes + link de nós conectados (logo) -->
+        <svg class="layer-frame" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+          <circle class="lens-stroke" cx="250" cy="210" r="186"/>
+          <circle class="lens-stroke" cx="750" cy="210" r="186"/>
+          <!-- "ponte" = link de integração / molécula -->
+          <path class="link-line" d="M 448 210 Q 500 190 552 210"/>
+          <circle class="node" cx="448" cy="210" r="7"/>
+          <circle class="node" cx="500" cy="190" r="10"/>
+          <circle class="node" cx="552" cy="210" r="7"/>
+          <!-- pulso de dados percorrendo o link -->
+          <circle class="pulse" r="4">
+            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 448 210 Q 500 190 552 210" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/>
+            <animate attributeName="opacity" values="0;1;1;0" dur="2.6s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+
+      <!-- TÍTULO / COPY / CTAs -->
+      <div class="eyebrow">Serviços gerenciados de TI</div>
+      <h1>Tudo sob controle</h1>
+      <p class="sub">Sua infraestrutura monitorada, protegida e comprovada — com relatórios que mostram o resultado.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn--inverse btn--lg">Falar com especialista
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#" class="btn btn--ghost btn--lg">Ver planos</a>
+      </div>
+      <div class="badges">
+        <span><i class="dot-ok"></i>99,9% uptime</span>
+        <span><i class="dot-ok"></i>Resposta &lt; 15min</span>
+        <span><i class="dot-ok"></i>Backup diário</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- seção seguinte só pra você ver o scroll-driven da hero -->
+  <section class="next">
+    <h2>TI gerenciada de ponta a ponta</h2>
+    <p>(role para cima/baixo — a hero faz scale + fade sutil ao sair)</p>
+  </section>
+
+<script>
+  // Scroll-driven sutil: scale 1→0.95, translateY 0→-3vh, opacity 1→0.5 no fim.
+  (function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce) return;
+    var hero = document.querySelector('.hero');
+    var inner = document.getElementById('heroInner');
+    var ticking = false;
+    function update(){
+      var vh = window.innerHeight;
+      var top = hero.getBoundingClientRect().top;       // 0 no topo, negativo ao rolar
+      var p = Math.min(Math.max(-top / (vh*0.85), 0), 1); // progresso 0→1
+      var scale = 1 - 0.05*p;
+      var ty = -3*p;                                     // vh
+      var op = p <= 0.7 ? 1 : 1 - 0.5*((p-0.7)/0.3);
+      inner.style.transform = 'scale('+scale.toFixed(4)+') translateY('+ty.toFixed(2)+'vh)';
+      inner.style.opacity = op.toFixed(3);
+      ticking = false;
+    }
+    function onScroll(){ if(!ticking){ requestAnimationFrame(update); ticking = true; } }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', onScroll);
+    update();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLIT — A base que sustenta o seu crescimento</title>
+
+<!-- Google Fonts: Manrope (display) + Inter (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  /* ===========================================================
+     TOKENS DE MARCA KLIT — premium, calmo, técnico
+     =========================================================== */
+  :root{
+    --navy-black:#0C121D; --navy-dark:#1E2B40; --navy-mid:#334663; --steel:#4B6387;
+    --blue-pale:#A3C5F1; --blue-2:#7EB3FF; --blue-3:#83A2CD; --blue-ink:#2E6BB8;
+    --white:#FFFFFF; --g50:#F8FAFC; --g300:#CBD5E1; --g600:#475569;
+    --text-inverse-muted:#B7C4D6; --border-inverse:rgba(163,197,241,0.22);
+    --ok:#22C55E; --warn:#F59E0B; --err:#EF4444;
+    --font-display:'Manrope',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+    --radius-md:10px; --radius-pill:999px; --ease-out:cubic-bezier(0.16,1,0.3,1); --container-max:1200px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    color:var(--white);
+    background:var(--navy-black);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{ color:inherit; text-decoration:none; }
+
+  /* ===========================================================
+     NAVBAR — fixa, translúcida com blur
+     =========================================================== */
+  .nav{
+    position:fixed; inset:0 0 auto 0; z-index:100;
+    height:64px;
+    display:flex; align-items:center;
+    background:rgba(12,18,29,0.55);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-inverse);
+  }
+  .nav__inner{
+    width:100%; max-width:var(--container-max); margin:0 auto;
+    padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand__mark{ display:block; }
+  .brand__word{
+    font-family:var(--font-display); font-weight:700; font-size:19px;
+    letter-spacing:0.02em; color:var(--white);
+  }
+  .nav__links{ display:flex; gap:30px; }
+  .nav__links a{
+    font-size:14px; font-weight:500; color:var(--text-inverse-muted);
+    transition:color 140ms var(--ease-out);
+  }
+  .nav__links a:hover{ color:var(--white); }
+
+  /* ===========================================================
+     BOTÕES PÍLULA
+     =========================================================== */
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-body); font-weight:600; font-size:15px;
+    border-radius:var(--radius-pill);
+    padding:13px 22px; cursor:pointer; border:1px solid transparent;
+    transition:transform 140ms var(--ease-out), background 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    will-change:transform;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn:hover{ transform:translateY(-1px); }
+
+  .btn--inverse{ background:var(--blue-pale); color:var(--navy-black); }
+  .btn--inverse:hover{ background:#B8D2F5; }
+  .btn--ghost{ background:transparent; color:var(--white); border-color:var(--border-inverse); }
+  .btn--ghost:hover{ border-color:rgba(163,197,241,0.5); background:rgba(163,197,241,0.06); }
+
+  .btn--sm{ padding:9px 16px; font-size:13.5px; }
+  .btn__arrow{ transition:transform 240ms var(--ease-out); }
+  .btn--inverse:hover .btn__arrow{ transform:translateX(3px); }
+
+  /* ===========================================================
+     HERO
+     =========================================================== */
+  .hero{
+    position:relative; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:120px 24px 80px;
+    background:radial-gradient(120% 120% at 78% 0%, #1E2B40 0%, #0C121D 62%);
+    overflow:hidden;
+  }
+  /* Textura de grade pontilhada ao fundo (sutil, mascarada) */
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(163,197,241,0.16) 1px, transparent 1px);
+    background-size:26px 26px;
+    opacity:0.5;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+    mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+  }
+
+  .hero__inner{
+    position:relative; z-index:2;
+    width:100%; max-width:var(--container-max);
+    display:flex; flex-direction:column; align-items:center;
+    will-change:transform, opacity;
+  }
+
+  /* --- PALCO DA CONSTRUÇÃO (canvas do K em blocos) --- */
+  .scene{
+    position:relative;
+    width:90%; max-width:1100px; height:46vh; min-height:320px;
+    border-radius:16px;
+    border:1px solid var(--border-inverse);
+    background:linear-gradient(180deg, rgba(30,43,64,0.45) 0%, rgba(12,18,29,0.55) 100%);
+    box-shadow:0 30px 80px -40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(163,197,241,0.08);
+    overflow:hidden;
+  }
+  .scene__canvas{ display:block; width:100%; height:100%; }
+
+  /* Etiqueta de status no canto superior esquerdo */
+  .scene__status{
+    position:absolute; top:16px; left:18px; z-index:3;
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-display); font-weight:600; font-size:13px;
+    letter-spacing:0.02em; color:var(--text-inverse-muted);
+  }
+  .scene__status b{ color:var(--blue-pale); font-weight:700; }
+  .scene__dot{
+    width:8px; height:8px; border-radius:50%; background:var(--ok);
+    box-shadow:0 0 0 0 rgba(34,197,94,0.6);
+    animation:livePulse 2.4s var(--ease-out) infinite;
+  }
+  @keyframes livePulse{
+    0%{ box-shadow:0 0 0 0 rgba(34,197,94,0.55); }
+    70%{ box-shadow:0 0 0 7px rgba(34,197,94,0); }
+    100%{ box-shadow:0 0 0 0 rgba(34,197,94,0); }
+  }
+  /* Etiqueta no canto superior direito */
+  .scene__tag{
+    position:absolute; top:16px; right:18px; z-index:3;
+    font-family:var(--font-display); font-weight:700; font-size:11px;
+    letter-spacing:0.18em; color:var(--text-inverse-muted);
+    display:flex; align-items:center; gap:7px;
+  }
+  .scene__tag i{
+    width:7px; height:7px; border-radius:50%; background:var(--blue-2);
+    box-shadow:0 0 10px 2px rgba(126,179,255,0.8);
+  }
+
+  /* --- TEXTO DA HERO --- */
+  .eyebrow{
+    margin:34px 0 0;
+    font-family:var(--font-body); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:0.16em; color:var(--blue-pale);
+  }
+  h1.hero__title{
+    margin:14px 0 0;
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(38px, 5.4vw, 70px); line-height:1.04; letter-spacing:-0.02em;
+    text-align:center; max-width:14ch;
+    background:linear-gradient(100deg,#A3C5F1,#FFFFFF,#7EB3FF,#A3C5F1);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:titleShine 9s ease-in-out infinite;
+  }
+  @keyframes titleShine{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+  .hero__sub{
+    margin:18px auto 0; max-width:560px; text-align:center;
+    font-size:clamp(16px,1.5vw,18px); line-height:1.55; color:var(--text-inverse-muted);
+  }
+
+  .hero__ctas{
+    margin-top:30px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+  }
+
+  /* Selos com bolinhas verdes */
+  .hero__seals{
+    margin-top:26px; display:flex; gap:22px; flex-wrap:wrap; justify-content:center;
+    font-size:13.5px; color:var(--text-inverse-muted);
+  }
+  .seal{ display:inline-flex; align-items:center; gap:8px; }
+  .seal i{
+    width:8px; height:8px; border-radius:50%; background:var(--ok);
+    box-shadow:0 0 8px 1px rgba(34,197,94,0.55);
+  }
+
+  /* Reveal de entrada */
+  .reveal{ opacity:0; transform:translateY(16px); }
+  .reveal.is-in{ opacity:1; transform:none; transition:opacity 640ms var(--ease-out), transform 640ms var(--ease-out); }
+
+  /* ===========================================================
+     SEÇÃO CLARA (para gerar rolagem)
+     =========================================================== */
+  .section-light{
+    background:var(--g50); color:#0F172A;
+    padding:120px 24px;
+  }
+  .section-light__inner{ max-width:var(--container-max); margin:0 auto; }
+  .section-light h2{
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(28px,4vw,46px); letter-spacing:-0.02em; margin:0 0 18px;
+  }
+  .section-light p.lead{ font-size:18px; color:var(--g600); max-width:620px; margin:0 0 48px; line-height:1.6; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .card{
+    background:var(--white); border:1px solid #E2E8F0; border-radius:var(--radius-md);
+    padding:26px; transition:transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  }
+  .card:hover{ transform:translateY(-4px); box-shadow:0 18px 40px -24px rgba(15,23,42,0.35); }
+  .card h3{ font-family:var(--font-display); font-weight:700; font-size:18px; margin:0 0 8px; }
+  .card p{ font-size:14.5px; color:var(--g600); line-height:1.55; margin:0; }
+  .card .ico{
+    width:40px; height:40px; border-radius:10px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(46,107,184,0.1); color:var(--blue-ink);
+  }
+
+  @media (max-width:840px){
+    .nav__links{ display:none; }
+    .scene{ width:100%; height:40vh; }
+  }
+
+  /* ===========================================================
+     RESPEITA prefers-reduced-motion
+     =========================================================== */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    .reveal{ opacity:1 !important; transform:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#" aria-label="KLIT — início">
+        <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <line x1="20" y1="9" x2="11" y2="15" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.7"/>
+          <line x1="20" y1="21" x2="11" y2="15" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.7"/>
+          <circle cx="11" cy="15" r="5" fill="#A3C5F1"/>
+          <circle cx="21" cy="9" r="2.6" fill="#7EB3FF"/>
+          <circle cx="21" cy="21" r="2.6" fill="#7EB3FF"/>
+        </svg>
+        <span class="brand__word">KLIT</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Navegação principal">
+        <a href="#">Serviços</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Planos</a>
+        <a href="#">Sobre</a>
+      </nav>
+
+      <a class="btn btn--inverse btn--sm" href="#">Falar com especialista</a>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="hero__inner" id="heroInner">
+
+      <!-- PALCO: o K que se constrói (blocos → barras de crescimento) -->
+      <div class="scene reveal" id="scene">
+        <div class="scene__status">
+          <span class="scene__dot"></span>
+          base <b>operacional</b>
+        </div>
+        <div class="scene__tag"><i></i> CONSTRUINDO</div>
+        <canvas class="scene__canvas" id="build"></canvas>
+      </div>
+
+      <p class="eyebrow reveal">SERVIÇOS GERENCIADOS DE TI</p>
+      <h1 class="hero__title reveal">A base que sustenta o seu crescimento</h1>
+      <p class="hero__sub reveal">
+        Infraestrutura, segurança e backup gerenciados — uma fundação que aguenta o seu próximo nível.
+      </p>
+
+      <div class="hero__ctas reveal">
+        <a class="btn btn--inverse" href="#">
+          Falar com especialista
+          <svg class="btn__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h9M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a class="btn btn--ghost" href="#">Ver planos</a>
+      </div>
+
+      <div class="hero__seals reveal">
+        <span class="seal"><i></i> Infra gerenciada</span>
+        <span class="seal"><i></i> Segurança contínua</span>
+        <span class="seal"><i></i> Backup diário</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== SEÇÃO CLARA ===================== -->
+  <section class="section-light">
+    <div class="section-light__inner">
+      <h2>Uma fundação de TI feita para escalar</h2>
+      <p class="lead">Construímos e sustentamos a base — infraestrutura, segurança e continuidade — para que o seu negócio cresça sem se preocupar com o que está embaixo. Você sobe; nós seguramos o peso.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 20V9l8-5 8 5v11" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20h16M9 20v-6h6v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Infraestrutura gerenciada</h3>
+          <p>Servidores, rede e nuvem projetados e mantidos como uma estrutura sólida — dimensionada para o seu crescimento.</p>
+        </article>
+        <article class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Segurança contínua</h3>
+          <p>Proteção em camadas, monitoramento e resposta a incidentes. A fundação permanece firme mesmo sob pressão.</p>
+        </article>
+        <article class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="8" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <h3>Backup &amp; continuidade</h3>
+          <p>Cópias diárias verificadas e recuperação testada. Se algo cair, a base se reconstrói e você continua de pé.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+<script>
+/* =================================================================
+   O K QUE SE CONSTRÓI (E SUSTENTA) — animação em Canvas
+   Sequência:
+   (1) blocos/nós sobem e se assentam (ease-out + leve "snap"),
+       encaixando-se peça por peça para formar o K sólido (azul claro).
+   (2) a partir do ombro/topo do K, 3–5 barras de crescimento sobem
+       em sequência, com topo verde.
+   (3) loop sutil: pulsos de monitoramento percorrem a base do K e as
+       barras "respiram".
+   Nítido via devicePixelRatio, 60fps via requestAnimationFrame.
+   ================================================================= */
+(function(){
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const canvas = document.getElementById('build');
+  const ctx = canvas.getContext('2d');
+
+  // Paleta
+  const C_BLOCK   = '#A3C5F1';  // azul claro do K
+  const C_BLOCK_HI= '#C7DCF8';  // brilho superior do bloco
+  const C_BLOCK_LO= '#6E97D0';  // sombra inferior do bloco
+  const C_BAR     = '#7EB3FF';  // barras de crescimento
+  const C_BAR_TOP = '#22C55E';  // topo verde das barras
+  const C_PULSE   = '#DCEBFF';
+
+  let W=0, H=0, DPR=1;
+  let U=0;            // unidade de grade (lado do bloco)
+  let originX=0, originY=0; // canto inferior-esquerdo do K (na base)
+  let blocks=[];     // peças que formam o K
+  let bars=[];       // barras de crescimento
+
+  /* --- Layout do K em uma grade --------------------------------------
+     O "K" é desenhado numa grade de colunas/linhas de blocos.
+     Coluna 0 = haste vertical. As diagonais sobem/descem a partir do
+     "ombro" (meio da haste). ----------------------------------------- */
+  function buildLayout(){
+    // grade lógica do K: 6 linhas de altura, ~5 colunas de largura
+    const ROWS = 6;       // linhas (de baixo p/ cima: 0..5)
+    const shoulderRow = 3; // linha do ombro (de onde sai a diagonal sup. e as barras)
+
+    // Define a unidade conforme o espaço disponível
+    const usableH = H * 0.66;
+    const usableW = W * 0.60;
+    U = Math.min(usableH / ROWS, usableW / 5);
+    U = Math.max(20, U);
+
+    const kW = 5 * U;            // largura aproximada do K
+    const kH = ROWS * U;
+    originX = W * 0.30 - kW * 0.10; // K à esquerda-centro do palco
+    originY = H * 0.5 + kH * 0.5;    // base do K (linha 0)
+
+    // helper p/ posição de um bloco na grade (col, row), row 0 = base
+    const gx = (col)=> originX + col * U;
+    const gy = (row)=> originY - row * U - U; // canto superior do bloco
+
+    blocks = [];
+
+    // (a) Haste vertical — coluna 0, todas as linhas
+    for(let r=0;r<ROWS;r++){
+      blocks.push(makeBlock(gx(0), gy(r), r));
+    }
+    // (b) Diagonal inferior — desce do ombro até a base, indo p/ direita
+    //     ombro em (col 0, row shoulderRow) → (col ~3, row 0)
+    const lowSteps = [
+      {c:1, r:shoulderRow-1},
+      {c:2, r:shoulderRow-2},
+      {c:3, r:shoulderRow-3}
+    ];
+    lowSteps.forEach((s,i)=>{
+      if(s.r>=0) blocks.push(makeBlock(gx(s.c), gy(s.r), shoulderRow+ i*0.0 ));
+    });
+    // (c) Diagonal superior — sobe do ombro p/ direita
+    const upSteps = [
+      {c:1, r:shoulderRow+1},
+      {c:2, r:shoulderRow+2},
+      {c:3, r:shoulderRow+3 > ROWS-1 ? ROWS-1 : shoulderRow+3}
+    ];
+    upSteps.forEach((s)=>{
+      blocks.push(makeBlock(gx(s.c), gy(s.r), shoulderRow));
+    });
+
+    // Ordena por "ordem de assentamento": base → topo da haste,
+    // depois diagonais de dentro p/ fora (sensação de montagem).
+    blocks.forEach((b,i)=>{ b.idx=i; });
+    blocks.sort((a,b)=>{
+      // primeiro a haste (col 0) de baixo p/ cima, depois diagonais
+      const ak = a.col===0?0:1, bk = b.col===0?0:1;
+      if(ak!==bk) return ak-bk;
+      if(a.col===0) return a.gridRow - b.gridRow;          // haste sobe
+      return (a.col + (a.gridRow)) - (b.col + (b.gridRow)); // diagonais do centro p/ fora
+    });
+
+    // Atribui tempos de início escalonados a cada bloco
+    const PER = 95; // ms entre peças
+    blocks.forEach((b,order)=>{
+      b.t0 = 260 + order * PER;
+      b.dur = 620;
+      b.dropFrom = -(H*0.5 + Math.random()*40); // entra de cima
+    });
+
+    settleTime = 260 + blocks.length * PER + 700;
+
+    // --- Barras de crescimento, a partir do ombro do K ---------------
+    bars = [];
+    const shoulderX = gx(0);                     // ombro: topo da diagonal superior
+    const shoulderTopY = gy(shoulderRow) ;        // y do bloco do ombro
+    const barBaseY = originY - shoulderRow * U;   // assentam sobre o ombro
+    const NB = 5;
+    const barW = U * 0.62;
+    const gap  = U * 0.34;
+    const startX = gx(1) + U*0.2; // sobem à direita do ombro
+    const maxBarH = [1.1, 1.7, 2.4, 3.1, 3.9];   // alturas crescentes (em U)
+    for(let i=0;i<NB;i++){
+      bars.push({
+        x: startX + i*(barW+gap),
+        w: barW,
+        baseY: barBaseY,
+        h: maxBarH[i]*U,
+        t0: settleTime + 220 + i*180,
+        dur: 560,
+        phase: Math.random()*Math.PI*2
+      });
+    }
+    growEnd = settleTime + 220 + NB*180 + 560;
+  }
+
+  function makeBlock(x,y,gridRow){
+    return {
+      x, y, col: Math.round((x-originX)/U), gridRow,
+      t0:0, dur:600, dropFrom:0
+    };
+  }
+
+  let settleTime=0, growEnd=0;
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W*DPR);
+    canvas.height= Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    buildLayout();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Easing helpers
+  function easeOutCubic(t){ return 1 - Math.pow(1-t, 3); }
+  // ease com leve overshoot/snap no fim
+  function easeOutBack(t){
+    const c1=1.70158, c3=c1+1;
+    return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2);
+  }
+  function clamp01(t){ return t<0?0:t>1?1:t; }
+
+  // arredondado helper
+  function roundRect(x,y,w,h,r){
+    r = Math.min(r, w*0.5, h*0.5);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function drawBlock(b, now){
+    const local = now - b.t0;
+    let dy=0, alpha=0, settledAmt=0;
+    if(local <= 0){
+      // ainda não entrou
+      return;
+    } else if(local < b.dur){
+      const t = clamp01(local / b.dur);
+      const e = easeOutBack(t);
+      dy = b.dropFrom * (1 - e);
+      alpha = clamp01(t*1.6);
+      settledAmt = t;
+    } else {
+      dy = 0; alpha = 1; settledAmt = 1;
+    }
+
+    const pad = U*0.06;
+    const x = b.x + pad, y = b.y + dy + pad;
+    const w = U - pad*2, h = U - pad*2;
+    const rad = Math.max(3, U*0.16);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // corpo com leve gradiente vertical (volume)
+    const g = ctx.createLinearGradient(0, y, 0, y+h);
+    g.addColorStop(0, C_BLOCK_HI);
+    g.addColorStop(0.5, C_BLOCK);
+    g.addColorStop(1, C_BLOCK_LO);
+    roundRect(x,y,w,h,rad);
+    ctx.fillStyle = g;
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = 14; ctx.shadowOffsetY = 8;
+    ctx.fill();
+
+    ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+
+    // borda/realce superior
+    roundRect(x,y,w,h,rad);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.stroke();
+
+    // "flash" de snap no momento do assentamento
+    if(settledAmt>0.82 && settledAmt<1){
+      const f = (settledAmt-0.82)/0.18;
+      roundRect(x,y,w,h,rad);
+      ctx.strokeStyle = `rgba(220,235,255,${(1-f)*0.7})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBars(now){
+    bars.forEach(bar=>{
+      const local = now - bar.t0;
+      if(local<=0) return;
+      let h, alpha;
+      if(local < bar.dur){
+        const t = clamp01(local/bar.dur);
+        const e = easeOutCubic(t);
+        h = bar.h * e;
+        alpha = clamp01(t*1.5);
+      } else {
+        // respiração sutil em loop
+        const breathe = Math.sin((now/1000)*1.4 + bar.phase) * (U*0.05);
+        h = bar.h + breathe;
+        alpha = 1;
+      }
+      const w = bar.w;
+      const x = bar.x;
+      const yTop = bar.baseY - h;
+      const rad = Math.min(w*0.4, 6);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // corpo da barra (azul)
+      const g = ctx.createLinearGradient(0, yTop, 0, bar.baseY);
+      g.addColorStop(0, C_BAR);
+      g.addColorStop(1, 'rgba(126,179,255,0.35)');
+      roundRect(x, yTop, w, h, rad);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      // topo verde (crescimento)
+      const capH = Math.min(h, U*0.34);
+      const cg = ctx.createLinearGradient(0, yTop, 0, yTop+capH);
+      cg.addColorStop(0, C_BAR_TOP);
+      cg.addColorStop(1, 'rgba(34,197,94,0.0)');
+      roundRect(x, yTop, w, capH, rad);
+      ctx.fillStyle = cg;
+      ctx.fill();
+
+      // brilho do topo
+      ctx.beginPath();
+      ctx.arc(x+w/2, yTop+2, w*0.32, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(34,197,94,0.55)';
+      ctx.shadowColor='rgba(34,197,94,0.8)'; ctx.shadowBlur=12;
+      ctx.fill();
+      ctx.shadowColor='transparent'; ctx.shadowBlur=0;
+
+      ctx.restore();
+    });
+  }
+
+  /* Pulsos de monitoramento percorrendo a BASE do K (haste + diagonais).
+     Construímos um caminho ordenado de blocos da haste (col 0) e
+     fazemos um ponto luminoso percorrê-lo em loop. */
+  let stem=[];
+  function computeStem(){
+    stem = blocks
+      .filter(b=>b.col===0)
+      .sort((a,b)=> a.gridRow - b.gridRow)
+      .map(b=>({ x: b.x + U*0.5, y: b.y + U*0.5 }));
+  }
+
+  function drawPulse(now){
+    if(stem.length<2) return;
+    const speed = 0.00028; // ciclos por ms
+    // dois pulsos defasados
+    for(let p=0;p<2;p++){
+      let prog = ((now*speed) + p*0.5) % 1;
+      const fidx = prog * (stem.length-1);
+      const i = Math.floor(fidx);
+      const frac = fidx - i;
+      const a = stem[i], b = stem[Math.min(i+1, stem.length-1)];
+      const px = a.x + (b.x-a.x)*frac;
+      const py = a.y + (b.y-a.y)*frac;
+
+      const r = U*0.22;
+      const grad = ctx.createRadialGradient(px,py,0, px,py,r*2.2);
+      grad.addColorStop(0, 'rgba(220,235,255,0.95)');
+      grad.addColorStop(0.4, 'rgba(126,179,255,0.45)');
+      grad.addColorStop(1, 'rgba(126,179,255,0)');
+      ctx.beginPath();
+      ctx.arc(px,py,r*2.2,0,Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(px,py,r*0.5,0,Math.PI*2);
+      ctx.fillStyle = C_PULSE;
+      ctx.fill();
+    }
+  }
+
+  // Linha de base sutil sob o K (o "chão" da fundação)
+  function drawGround(){
+    const y = originY + U*0.06;
+    const x0 = originX - U*0.4;
+    const x1 = originX + 5*U + U*0.4;
+    const grad = ctx.createLinearGradient(x0,0,x1,0);
+    grad.addColorStop(0,'rgba(163,197,241,0)');
+    grad.addColorStop(0.5,'rgba(163,197,241,0.5)');
+    grad.addColorStop(1,'rgba(163,197,241,0)');
+    ctx.beginPath();
+    ctx.moveTo(x0,y); ctx.lineTo(x1,y);
+    ctx.lineWidth = 2; ctx.strokeStyle = grad;
+    ctx.stroke();
+  }
+
+  let startTime = null;
+  let stemReady = false;
+
+  function frame(ts){
+    if(startTime===null) startTime = ts;
+    const now = ts - startTime;
+
+    ctx.clearRect(0,0,W,H);
+
+    if(!stemReady){ computeStem(); stemReady=true; }
+
+    drawGround();
+
+    // blocos
+    for(let i=0;i<blocks.length;i++) drawBlock(blocks[i], now);
+
+    // pulsos só depois que a base assenta
+    if(now > settleTime*0.7) drawPulse(now);
+
+    // barras de crescimento
+    drawBars(now);
+
+    requestAnimationFrame(frame);
+  }
+
+  // Em recompute (resize) precisamos refazer o stem
+  const _resize = resize;
+  resize = function(){ _resize(); stemReady=false; startTime=null; };
+  window.removeEventListener('resize', _resize);
+  window.addEventListener('resize', resize);
+
+  if(prefersReduced){
+    // Estado final estático: K montado + barras crescidas, sem animação
+    computeStem();
+    const FAR = 1e9;
+    ctx.clearRect(0,0,W,H);
+    drawGround();
+    blocks.forEach(b=>drawBlock(b, FAR));
+    bars.forEach(bar=>{ bar.t0 = -FAR; });
+    drawBars(FAR);
+  } else {
+    requestAnimationFrame(frame);
+  }
+})();
+
+/* =================================================================
+   REVEAL de entrada (IntersectionObserver) + escalonamento
+   ================================================================= */
+(function(){
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els = Array.from(document.querySelectorAll('.reveal'));
+  if(prefersReduced){ els.forEach(e=>e.classList.add('is-in')); return; }
+  els.forEach((el,i)=>{ el.style.transitionDelay = (i*90)+'ms'; });
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add('is-in'); io.unobserve(en.target); }
+    });
+  }, { threshold:0.18 });
+  els.forEach(e=>io.observe(e));
+})();
+</script>
+</body>
+</html>

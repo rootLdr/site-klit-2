@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KLIT — Sempre no ar</title>
+
+<!-- Google Fonts: Manrope (display) + Inter (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  /* ===========================================================
+     TOKENS DE MARCA KLIT — premium, calmo, técnico
+     =========================================================== */
+  :root{
+    --navy-black:#0C121D; --navy-dark:#1E2B40; --navy-mid:#334663; --steel:#4B6387;
+    --blue-pale:#A3C5F1; --blue-2:#7EB3FF; --blue-3:#83A2CD; --blue-ink:#2E6BB8;
+    --white:#FFFFFF; --g50:#F8FAFC; --g300:#CBD5E1; --g600:#475569;
+    --text-inverse-muted:#B7C4D6; --border-inverse:rgba(163,197,241,0.22);
+    --ok:#22C55E; --warn:#F59E0B; --err:#EF4444;
+    --font-display:'Manrope',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+    --radius-md:10px; --radius-pill:999px; --ease-out:cubic-bezier(0.16,1,0.3,1); --container-max:1200px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    color:var(--white);
+    background:var(--navy-black);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{ color:inherit; text-decoration:none; }
+
+  /* ===========================================================
+     NAVBAR — fixa, translúcida com blur
+     =========================================================== */
+  .nav{
+    position:fixed; inset:0 0 auto 0; z-index:100;
+    height:64px;
+    display:flex; align-items:center;
+    background:rgba(12,18,29,0.55);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-inverse);
+  }
+  .nav__inner{
+    width:100%; max-width:var(--container-max); margin:0 auto;
+    padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand__mark{ display:block; }
+  .brand__word{
+    font-family:var(--font-display); font-weight:700; font-size:19px;
+    letter-spacing:0.02em; color:var(--white);
+  }
+  .nav__links{ display:flex; gap:30px; }
+  .nav__links a{
+    font-size:14px; font-weight:500; color:var(--text-inverse-muted);
+    transition:color 140ms var(--ease-out);
+  }
+  .nav__links a:hover{ color:var(--white); }
+
+  /* ===========================================================
+     BOTÕES PÍLULA
+     =========================================================== */
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-body); font-weight:600; font-size:15px;
+    border-radius:var(--radius-pill);
+    padding:13px 22px; cursor:pointer; border:1px solid transparent;
+    transition:transform 140ms var(--ease-out), background 240ms var(--ease-out), border-color 240ms var(--ease-out);
+    will-change:transform;
+  }
+  .btn:active{ transform:translateY(1px); }     /* clique desce 1px */
+  .btn:hover{ transform:translateY(-1px); }     /* hover sobe 1px  */
+
+  .btn--inverse{ background:var(--blue-pale); color:var(--navy-black); }
+  .btn--inverse:hover{ background:#B8D2F5; }
+  .btn--ghost{ background:transparent; color:var(--white); border-color:var(--border-inverse); }
+  .btn--ghost:hover{ border-color:rgba(163,197,241,0.5); background:rgba(163,197,241,0.06); }
+
+  .btn--sm{ padding:9px 16px; font-size:13.5px; }
+  .btn__arrow{ transition:transform 240ms var(--ease-out); }
+  .btn--inverse:hover .btn__arrow{ transform:translateX(3px); }
+
+  /* ===========================================================
+     HERO
+     =========================================================== */
+  .hero{
+    position:relative; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:120px 24px 80px;
+    background:radial-gradient(120% 120% at 78% 0%, #1E2B40 0%, #0C121D 62%);
+    overflow:hidden;
+  }
+  /* Textura de grade pontilhada ao fundo (sutil, mascarada) */
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(163,197,241,0.16) 1px, transparent 1px);
+    background-size:26px 26px;
+    opacity:0.5;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+    mask-image:radial-gradient(120% 90% at 50% 30%, #000 0%, transparent 75%);
+  }
+
+  /* Wrapper interno animado pelo scroll-driven */
+  .hero__inner{
+    position:relative; z-index:2;
+    width:100%; max-width:var(--container-max);
+    display:flex; flex-direction:column; align-items:center;
+    will-change:transform, opacity;
+  }
+
+  /* --- PAINEL DO MONITOR (canvas da waveform) --- */
+  .scene{
+    position:relative;
+    width:90%; max-width:1100px; height:46vh; min-height:300px;
+    border-radius:16px;
+    border:1px solid var(--border-inverse);
+    background:linear-gradient(180deg, rgba(30,43,64,0.45) 0%, rgba(12,18,29,0.55) 100%);
+    box-shadow:0 30px 80px -40px rgba(0,0,0,0.8), inset 0 1px 0 rgba(163,197,241,0.08);
+    overflow:hidden;
+  }
+  .scene__canvas{ display:block; width:100%; height:100%; }
+
+  /* Contador de uptime no canto superior */
+  .scene__uptime{
+    position:absolute; top:16px; left:18px; z-index:3;
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-display); font-weight:600; font-size:13px;
+    letter-spacing:0.02em; color:var(--text-inverse-muted);
+  }
+  .scene__uptime b{ color:var(--blue-pale); font-weight:700; }
+  .scene__dot{
+    width:8px; height:8px; border-radius:50%; background:var(--ok);
+    box-shadow:0 0 0 0 rgba(34,197,94,0.6);
+    animation:livePulse 2.4s var(--ease-out) infinite;
+  }
+  @keyframes livePulse{
+    0%{ box-shadow:0 0 0 0 rgba(34,197,94,0.55); }
+    70%{ box-shadow:0 0 0 7px rgba(34,197,94,0); }
+    100%{ box-shadow:0 0 0 0 rgba(34,197,94,0); }
+  }
+  /* Etiqueta "LIVE" no canto superior direito */
+  .scene__live{
+    position:absolute; top:16px; right:18px; z-index:3;
+    font-family:var(--font-display); font-weight:700; font-size:11px;
+    letter-spacing:0.18em; color:var(--text-inverse-muted);
+    display:flex; align-items:center; gap:7px;
+  }
+  .scene__live i{
+    width:7px; height:7px; border-radius:50%; background:var(--blue-2);
+    box-shadow:0 0 10px 2px rgba(126,179,255,0.8);
+  }
+
+  /* --- TEXTO DA HERO --- */
+  .eyebrow{
+    margin:34px 0 0;
+    font-family:var(--font-body); font-weight:600; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:0.16em; color:var(--blue-pale);
+  }
+  h1.hero__title{
+    margin:14px 0 0;
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(40px, 6vw, 76px); line-height:1.02; letter-spacing:-0.02em;
+    text-align:center;
+    /* Gradiente animado em cores CLARAS, clipado no texto */
+    background:linear-gradient(100deg,#A3C5F1,#FFFFFF,#7EB3FF,#A3C5F1);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:titleShine 9s ease-in-out infinite;
+  }
+  @keyframes titleShine{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+  .hero__sub{
+    margin:18px auto 0; max-width:540px; text-align:center;
+    font-size:clamp(16px,1.5vw,18px); line-height:1.55; color:var(--text-inverse-muted);
+  }
+
+  .hero__ctas{
+    margin-top:30px; display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+  }
+
+  /* Selos com bolinhas verdes */
+  .hero__seals{
+    margin-top:26px; display:flex; gap:22px; flex-wrap:wrap; justify-content:center;
+    font-size:13.5px; color:var(--text-inverse-muted);
+  }
+  .seal{ display:inline-flex; align-items:center; gap:8px; }
+  .seal i{
+    width:8px; height:8px; border-radius:50%; background:var(--ok);
+    box-shadow:0 0 8px 1px rgba(34,197,94,0.55);
+  }
+
+  /* Reveal de entrada (apenas se houver movimento permitido) */
+  .reveal{ opacity:0; transform:translateY(16px); }
+  .reveal.is-in{ opacity:1; transform:none; transition:opacity 640ms var(--ease-out), transform 640ms var(--ease-out); }
+
+  /* ===========================================================
+     SEÇÃO CLARA (para gerar rolagem)
+     =========================================================== */
+  .section-light{
+    background:var(--g50); color:#0F172A;
+    padding:120px 24px;
+  }
+  .section-light__inner{ max-width:var(--container-max); margin:0 auto; }
+  .section-light h2{
+    font-family:var(--font-display); font-weight:800;
+    font-size:clamp(28px,4vw,46px); letter-spacing:-0.02em; margin:0 0 18px;
+  }
+  .section-light p.lead{ font-size:18px; color:var(--g600); max-width:620px; margin:0 0 48px; line-height:1.6; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+  .card{
+    background:var(--white); border:1px solid #E2E8F0; border-radius:var(--radius-md);
+    padding:26px; transition:transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  }
+  .card:hover{ transform:translateY(-4px); box-shadow:0 18px 40px -24px rgba(15,23,42,0.35); }
+  .card h3{ font-family:var(--font-display); font-weight:700; font-size:18px; margin:0 0 8px; }
+  .card p{ font-size:14.5px; color:var(--g600); line-height:1.55; margin:0; }
+  .card .ico{
+    width:40px; height:40px; border-radius:10px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(46,107,184,0.1); color:var(--blue-ink);
+  }
+
+  /* Telas estreitas: oculta links centrais */
+  @media (max-width:840px){
+    .nav__links{ display:none; }
+    .scene{ width:100%; height:38vh; }
+  }
+
+  /* ===========================================================
+     RESPEITA prefers-reduced-motion
+     =========================================================== */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+    .reveal{ opacity:1 !important; transform:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <header class="nav">
+    <div class="nav__inner">
+      <!-- Marca: símbolo de "nós conectados" + wordmark -->
+      <a class="brand" href="#" aria-label="KLIT — início">
+        <svg class="brand__mark" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <!-- linhas de conexão -->
+          <line x1="20" y1="9" x2="11" y2="15" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.7"/>
+          <line x1="20" y1="21" x2="11" y2="15" stroke="#A3C5F1" stroke-width="1.6" stroke-opacity="0.7"/>
+          <!-- nó grande -->
+          <circle cx="11" cy="15" r="5" fill="#A3C5F1"/>
+          <!-- nós menores -->
+          <circle cx="21" cy="9" r="2.6" fill="#7EB3FF"/>
+          <circle cx="21" cy="21" r="2.6" fill="#7EB3FF"/>
+        </svg>
+        <span class="brand__word">KLIT</span>
+      </a>
+
+      <!-- Links centrais (somem em telas estreitas) -->
+      <nav class="nav__links" aria-label="Navegação principal">
+        <a href="#">Serviços</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Planos</a>
+        <a href="#">Sobre</a>
+      </nav>
+
+      <!-- CTA da navbar -->
+      <a class="btn btn--inverse btn--sm" href="#">Falar com especialista</a>
+    </div>
+  </header>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="hero__inner" id="heroInner">
+
+      <!-- PAINEL: monitor de telemetria ao vivo (waveform em canvas) -->
+      <div class="scene reveal" id="scene">
+        <div class="scene__uptime">
+          <span class="scene__dot"></span>
+          uptime <b>99,98%</b>
+        </div>
+        <div class="scene__live"><i></i> LIVE</div>
+        <canvas class="scene__canvas" id="pulse"></canvas>
+      </div>
+
+      <!-- Eyebrow + título + subtítulo -->
+      <p class="eyebrow reveal">SERVIÇOS GERENCIADOS DE TI</p>
+      <h1 class="hero__title reveal">Sempre no ar</h1>
+      <p class="hero__sub reveal">
+        24/7 de monitoramento e plantão técnico — seu sinal nunca cai.
+      </p>
+
+      <!-- CTAs -->
+      <div class="hero__ctas reveal">
+        <a class="btn btn--inverse" href="#">
+          Falar com especialista
+          <svg class="btn__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h9M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a class="btn btn--ghost" href="#">Ver planos</a>
+      </div>
+
+      <!-- Selos -->
+      <div class="hero__seals reveal">
+        <span class="seal"><i></i> 99,9% uptime</span>
+        <span class="seal"><i></i> Resposta &lt; 15min</span>
+        <span class="seal"><i></i> Backup diário</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== SEÇÃO CLARA ===================== -->
+  <section class="section-light">
+    <div class="section-light__inner">
+      <h2>TI gerenciada de ponta a ponta</h2>
+      <p class="lead">Da infraestrutura ao endpoint, cuidamos do seu ambiente com monitoramento contínuo, resposta rápida e processos previsíveis. Você foca no negócio; nós mantemos o sinal vivo.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Monitoramento 24/7</h3>
+          <p>Telemetria contínua com alertas inteligentes. Identificamos e tratamos incidentes antes que afetem sua operação.</p>
+        </article>
+        <article class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Plantão técnico</h3>
+          <p>Equipe de prontidão com SLA real. Resposta em menos de 15 minutos para chamados críticos, todos os dias.</p>
+        </article>
+        <article class="card">
+          <div class="ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="6" rx="8" ry="3" stroke="currentColor" stroke-width="1.6"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <h3>Backup &amp; continuidade</h3>
+          <p>Cópias diárias verificadas e plano de recuperação testado. Seus dados protegidos e prontos para restaurar.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+<script>
+/* =================================================================
+   PULSO QUE NÃO CAI — waveform de monitor ao vivo em Canvas
+   - flui da direita pra esquerda (live monitor)
+   - ponto-guia luminoso na ponta viva à direita
+   - eventos de ameaça (picos âmbar) que se recuperam sem flatline
+   - nítido via devicePixelRatio, 60fps via requestAnimationFrame
+   ================================================================= */
+(function(){
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const canvas = document.getElementById('pulse');
+  const ctx = canvas.getContext('2d');
+
+  let W = 0, H = 0, DPR = 1;
+  let mid = 0;            // linha de base vertical (centro)
+  let amp = 1;            // amplitude base do batimento
+
+  // Reescala o canvas para a resolução real do dispositivo (nitidez)
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect();
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    mid = H * 0.5;
+    amp = Math.max(18, Math.min(H * 0.16, 60));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* --- Geração do sinal -------------------------------------------------
+     Mantemos um buffer de pontos de altura (deslocamento vertical).
+     A cada frame o "tempo de fase" avança; geramos o valor mais recente
+     na ponta direita e deslocamos visualmente para a esquerda. ------- */
+
+  let phase = 0;          // fase do batimento sereno
+  let lastT = 0;
+
+  // Gerenciamento de eventos de ameaça
+  let threat = 0;         // intensidade atual do evento (0..1)
+  let threatTarget = 0;   // alvo para o qual relaxamos
+  let nextThreatAt = 2500;// próximo evento (ms)
+  let clock = 0;          // relógio acumulado (ms)
+
+  // Curva de batimento sereno: combinação suave de senos + um "pico" cardíaco leve
+  function heartbeat(t){
+    // onda base calma
+    let v = Math.sin(t * 1.7) * 0.35 + Math.sin(t * 0.9 + 1.3) * 0.18;
+    // batida periódica suave (gaussiana repetida)
+    const beat = t % (Math.PI * 2.0);
+    const spike = Math.exp(-Math.pow((beat - 2.4) * 3.2, 2)) * 1.0
+                - Math.exp(-Math.pow((beat - 2.78) * 4.0, 2)) * 0.5;
+    v += spike * 0.9;
+    return v;
+  }
+
+  // Valor de ruído de ameaça (oscilação mais forte e nervosa, multiplicada por threat)
+  function threatNoise(t){
+    return (Math.sin(t * 11) * 0.6 + Math.sin(t * 23 + 2) * 0.4 + (Math.random() - 0.5) * 0.7);
+  }
+
+  // Buffer de amostras: cada amostra guarda {y deslocamento, intensidade de ameaça}
+  const samples = [];
+  const SAMPLE_STEP = 2;          // px entre amostras na horizontal
+  let maxSamples = 0;
+
+  function rebuildBuffer(){
+    maxSamples = Math.ceil(W / SAMPLE_STEP) + 4;
+    while(samples.length < maxSamples) samples.unshift({ y: 0, th: 0 });
+    while(samples.length > maxSamples) samples.shift();
+  }
+
+  // Cor interpolada azul-claro -> âmbar conforme intensidade de ameaça local
+  function lineColor(th){
+    // azul-claro #7EB3FF (126,179,255)  ->  âmbar #F59E0B (245,158,11)
+    const a = Math.min(1, th);
+    const r = Math.round(126 + (245 - 126) * a);
+    const g = Math.round(179 + (158 - 179) * a);
+    const b = Math.round(255 + (11 - 255) * a);
+    return `rgb(${r},${g},${b})`;
+  }
+
+  /* --- Grade discreta de monitor ao fundo --- */
+  function drawGrid(){
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(163,197,241,0.06)';
+    const gx = 44, gy = 36;
+    ctx.beginPath();
+    for(let x = (W % gx); x < W; x += gx){ ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for(let y = mid % gy; y < H; y += gy){ ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    // linha de base central levemente mais visível
+    ctx.strokeStyle = 'rgba(163,197,241,0.10)';
+    ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke();
+    ctx.restore();
+  }
+
+  function frame(now){
+    if(!lastT) lastT = now;
+    const dt = Math.min(now - lastT, 50);   // clamp p/ estabilidade
+    lastT = now;
+    clock += dt;
+
+    // avança a fase do batimento (ritmo sereno e constante)
+    phase += dt * 0.0022;
+
+    /* --- agenda e relaxa eventos de ameaça --- */
+    if(clock >= nextThreatAt){
+      threatTarget = 0.7 + Math.random() * 0.5;     // pico de intensidade
+      nextThreatAt = clock + 3200 + Math.random() * 3600; // próximo daqui a pouco
+    }
+    // sobe rápido até o alvo, depois alvo cai a zero -> recuperação suave
+    threat += (threatTarget - threat) * (threatTarget > threat ? 0.12 : 0.025);
+    threatTarget *= 0.94;                            // alvo decai -> volta ao normal
+    if(threat < 0.001) threat = 0;
+
+    // gera a amostra mais recente (ponta direita)
+    let val = heartbeat(phase * 3.0);
+    if(threat > 0.01){
+      val += threatNoise(phase * 3.0 + clock * 0.01) * threat * 1.6;
+    }
+    // GARANTIA anti-flatline: amplitude mínima viva sempre presente
+    const minLife = Math.sin(clock * 0.012) * 0.12 + 0.10;
+    let y = val * amp;
+    if(Math.abs(y) < minLife * amp) y += (y >= 0 ? 1 : -1) * minLife * amp * 0.6;
+
+    samples.push({ y: y, th: threat });
+    if(samples.length > maxSamples) samples.shift();
+
+    /* --- desenho --- */
+    ctx.clearRect(0, 0, W, H);
+    drawGrid();
+
+    const n = samples.length;
+    if(n > 1){
+      // Traço com leve "glow": desenhamos duas passadas (halo + linha)
+      // 1) halo suave
+      ctx.save();
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.shadowBlur = 14;
+
+      // pinta em segmentos para variar a cor conforme ameaça local
+      for(let pass = 0; pass < 2; pass++){
+        ctx.beginPath();
+        for(let i = 0; i < n; i++){
+          const x = i * SAMPLE_STEP;
+          const yy = mid + samples[i].y;
+          if(i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        }
+        if(pass === 0){
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = 'rgba(126,179,255,0.10)';
+          ctx.shadowColor = 'rgba(126,179,255,0.35)';
+        } else {
+          // linha principal: cor reflete a ameaça da ponta viva
+          ctx.lineWidth = 2.2;
+          const tipTh = samples[n-1].th;
+          ctx.strokeStyle = lineColor(tipTh * 0.9);
+          ctx.shadowColor = tipTh > 0.15 ? 'rgba(245,158,11,0.55)' : 'rgba(126,179,255,0.55)';
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      /* --- ponto-guia luminoso na ponta viva (à direita) --- */
+      const tip = samples[n-1];
+      const tx = (n-1) * SAMPLE_STEP;
+      const ty = mid + tip.y;
+      const tipColor = tip.th > 0.15 ? '#F59E0B' : '#A3C5F1';
+
+      ctx.save();
+      // halo externo
+      const grad = ctx.createRadialGradient(tx, ty, 0, tx, ty, 26);
+      grad.addColorStop(0, tip.th > 0.15 ? 'rgba(245,158,11,0.55)' : 'rgba(163,197,241,0.55)');
+      grad.addColorStop(1, 'rgba(163,197,241,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(tx, ty, 26, 0, Math.PI*2); ctx.fill();
+      // núcleo brilhante
+      ctx.shadowBlur = 16; ctx.shadowColor = tipColor;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(tx, ty, 3.2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = tipColor;
+      ctx.beginPath(); ctx.arc(tx, ty, 2, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    if(!prefersReduced) rafId = requestAnimationFrame(frame);
+  }
+
+  let rafId = 0;
+
+  // Inicialização do buffer e do loop
+  function start(){
+    resize();
+    rebuildBuffer();
+    // pré-popula o buffer com um sinal vivo (para não começar "morto")
+    samples.length = 0;
+    for(let i = 0; i < maxSamples; i++){
+      const p = (i / maxSamples) * Math.PI * 8;
+      samples.push({ y: heartbeat(p) * amp, th: 0 });
+    }
+    if(prefersReduced){
+      // Estado quase parado: desenha um único frame estático
+      ctx.clearRect(0,0,W,H); drawGrid();
+      ctx.lineWidth = 2.2; ctx.strokeStyle = '#7EB3FF';
+      ctx.beginPath();
+      for(let i=0;i<samples.length;i++){
+        const x=i*SAMPLE_STEP, yy=mid+samples[i].y;
+        i===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy);
+      }
+      ctx.stroke();
+    } else {
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  // Recalcula buffer quando o painel muda de tamanho
+  window.addEventListener('resize', function(){ resize(); rebuildBuffer(); });
+
+  start();
+
+  /* =================================================================
+     REVEAL de entrada (suave) — não roda se reduced-motion
+     ================================================================= */
+  if(!prefersReduced){
+    const reveals = document.querySelectorAll('.reveal');
+    reveals.forEach(function(el, i){
+      setTimeout(function(){ el.classList.add('is-in'); }, 120 + i * 110);
+    });
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-in'));
+  }
+
+  /* =================================================================
+     SCROLL-DRIVEN sutil — conteúdo interno da hero "recua" nos
+     últimos 30% da rolagem da hero (scale 1->0.95, ty 0->-3vh, op 1->0.5)
+     Gated por reduced-motion. rAF para suavidade.
+     ================================================================= */
+  if(!prefersReduced){
+    const inner = document.getElementById('heroInner');
+    const hero = document.querySelector('.hero');
+    let ticking = false;
+
+    function onScroll(){
+      if(ticking) return;
+      ticking = true;
+      requestAnimationFrame(function(){
+        const h = hero.offsetHeight;
+        const sc = window.scrollY;
+        // progresso 0..1 ao longo da altura da hero
+        let p = Math.min(1, Math.max(0, sc / h));
+        // só atua nos últimos 30% (p de 0.7 a 1.0)
+        const t = Math.min(1, Math.max(0, (p - 0.7) / 0.3));
+        const scale = 1 - 0.05 * t;       // 1 -> 0.95
+        const ty = -3 * t;                // 0 -> -3vh
+        const op = 1 - 0.5 * t;           // 1 -> 0.5
+        inner.style.transform = 'translateY(' + ty + 'vh) scale(' + scale + ')';
+        inner.style.opacity = op;
+        ticking = false;
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive:true });
+    onScroll();
+  }
+})();
+</script>
+</body>
+</html>
