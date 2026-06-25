@@ -72,6 +72,7 @@
   /* ---------- Hamburger + mobile menu (<=880px) ---------- */
   .nav__burger {
     display: none;
+    position: relative; z-index: 101; /* stay above the open mobile menu (z-99) so it can always be tapped to close */
     width: 44px; height: 44px; padding: 0; margin: 0;
     background: transparent; border: 0; cursor: pointer;
     align-items: center; justify-content: center;
@@ -266,6 +267,8 @@
     text-align: center; line-height: 1; margin: 0;
   }
   .letter { display: inline-block; will-change: transform, opacity; }
+  /* group each word so letters never wrap mid-word; breaks happen only at the spaces between words */
+  .flow-word .word-unit { display: inline-block; white-space: nowrap; }
 
   /* ---- Word-reveal helpers (scoped to flow sections) ---- */
   /* terminal (Segurança): blinking caret */
@@ -382,30 +385,35 @@
     .hero { padding: 104px 20px 56px; min-height: 92vh; }
     .hero__sub { max-width: 92vw; }
 
-    /* flow content becomes a normal stacked block (JS skips the dock math on mobile) */
+    /* ---- Flow sections: stacked card (image on top, text below) ---- */
+    .flow-section {
+      min-height: auto; display: block; overflow: hidden;
+    }
+    /* framed image at the top of each section (no full-bleed scale → no overflow) */
+    .flow-art-container {
+      position: relative; inset: auto;
+      width: 100%; height: 44vh; min-height: 260px; max-height: 420px;
+      transform: none; background-position: center;
+    }
+    .flow-overlay { display: none; }   /* clean image; the text sits below on the solid bg */
+    .flow-fg { display: none; }        /* drop the foreground cutout on mobile */
+    .flow-section--dark-feat { background-color: var(--navy-black); }
+
+    /* text block below the image */
     .flow-content {
-      position: relative; left: auto; top: auto;
-      transform: none;
+      position: relative; left: auto; top: auto; transform: none;
       width: 100%; max-width: 100%;
-      padding: 0 22px;
+      padding: 30px 22px 48px;
       align-items: flex-start; text-align: left;
     }
     .flow-section--feature .flow-word {
-      white-space: normal; word-break: break-word;
-      font-size: clamp(2.3rem, 12vw, 4rem); line-height: 1.04;
-      text-align: left; width: 100%;
+      white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: none;
+      font-size: clamp(1.75rem, 9.2vw, 2.6rem); line-height: 1.08;
+      text-align: left; width: 100%; mix-blend-mode: normal;
     }
-    .flow-copy { opacity: 1; max-width: 100%; margin-top: 18px; }
+    .flow-section--dark-feat .flow-word { mix-blend-mode: normal; }
+    .flow-copy { opacity: 1; max-width: 100%; margin-top: 16px; }
     .flow-copy__text { font-size: 15px; }
-    /* portrait-friendly scrims so the stacked text stays legible over the photo */
-    .flow-overlay--light {
-      background: linear-gradient(180deg, rgba(248,250,252,0.62) 0%, rgba(248,250,252,0.16) 46%, rgba(12,18,29,0.20) 100%);
-    }
-    .flow-overlay--dark {
-      background: linear-gradient(180deg, rgba(12,18,29,0.78) 0%, rgba(12,18,29,0.30) 46%, rgba(12,18,29,0.66) 100%);
-    }
-    /* foreground cutouts: keep the subject framed in portrait */
-    .flow-fg { background-position: center top; }
   }
 
   @media (max-width: 480px) {
@@ -413,7 +421,13 @@
     .intro__word { font-size: clamp(110px, 30vw, 200px); }
     .intro.is-out .intro__word { transform: scale(8); }
     .hero h1 { font-size: clamp(34px, 9vw, 52px); }
-    .flow-section--feature .flow-word { font-size: clamp(2rem, 13vw, 3.2rem); }
+    .flow-art-container { height: 38vh; min-height: 220px; }
+  }
+
+  /* landscape phones: shorter image so the text block is reachable */
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 560px) {
+    .flow-art-container { height: 56vh; min-height: 180px; }
+    .hero { min-height: 100vh; }
   }
 
   /* ---------- Footer ---------- */
@@ -654,7 +668,8 @@
       <div class="flow-overlay flow-overlay--dark"></div>
     </div>
     <div class="flow-content" data-flow-content>
-      <h2 class="flow-word" data-word="PROTEÇÃO DE DADOS">PROTEÇÃO DE DADOS</h2>
+      <h2 class="flow-word" data-word="PROTEÇÃO DE
+DADOS">PROTEÇÃO DE DADOS</h2>
       <div class="flow-copy" data-flow-copy>
         <p class="flow-copy__text">Backup criptografado, redundância e recuperação testada — seus dados protegidos contra perda, ransomware e falhas, com cópias diárias e restauração rápida.</p>
         <a class="flow-btn" href="protecao-de-dados.html">Saiba mais
@@ -953,11 +968,23 @@
 
     // split a word into individually-animatable letters (spaces flagged)
     function split(el) {
-      var chars = Array.from(el.dataset.word);
-      el.innerHTML = chars.map(function (ch) {
-        if (ch === ' ') return '<span class="letter" data-space="1">&nbsp;</span>';
-        return '<span class="letter">' + ch + '</span>';
-      }).join('');
+      // '\n' in data-word forces a hard line break (works even on desktop's nowrap word)
+      var lines = String(el.dataset.word).split('\n');
+      var html = lines.map(function (line) {
+        var words = line.split(' ');
+        var out = '';
+        words.forEach(function (word, wi) {
+          if (wi > 0) out += '<span class="letter" data-space="1"> </span>'; // breakable gap between words
+          out += '<span class="word-unit">';
+          Array.from(word).forEach(function (ch) {
+            if (ch === '\u00a0') { out += '<span class="letter" data-space="1">&nbsp;</span>'; }
+            else { out += '<span class="letter">' + ch + '</span>'; }
+          });
+          out += '</span>';
+        });
+        return out;
+      }).join('<br>');
+      el.innerHTML = html;
       return el.querySelectorAll('.letter');
     }
     function reals(letters) {
